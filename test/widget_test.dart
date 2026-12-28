@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 import 'package:butterfly_go/services/account.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
   setUpAll(() async {
     final icons = FontLoader("MaterialIcons")
       ..addFont(rootBundle.load("fonts/MaterialIcons-Regular.otf"));
@@ -83,7 +85,7 @@ void main() {
       await tester.enterText(find.byType(TextField), ' Bia ');
       await tester.tap(find.text('Continuar'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Salmos 23:1'), findsOneWidget);
+      expect(find.text('Tentar carregar o versículo'), findsOneWidget);
       final invite = find.text(
         'Nenhum bichinho por aqui ainda. Tire sua primeira foto e comece sua coleção.',
       );

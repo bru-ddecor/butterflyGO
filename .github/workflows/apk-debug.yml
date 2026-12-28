@@ -36,7 +36,6 @@ jobs:
       - name: Gerar APK de debug
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          YOUVERSION_APP_KEY: ${{ vars.YOUVERSION_APP_KEY }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         shell: bash
         run: |
@@ -45,7 +44,6 @@ jobs:
           log="$RUNNER_TEMP/flutter-build.log"
           if ! flutter build apk --debug --no-pub \
             --dart-define="SUPABASE_URL=$SUPABASE_URL" \
-            --dart-define="YOUVERSION_APP_KEY=$YOUVERSION_APP_KEY" \
             --dart-define="SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY" 2>&1 | tee "$log"; then
             tail -n 45 "$log" | while IFS= read -r line; do
               if [[ -n "$line" ]]; then
