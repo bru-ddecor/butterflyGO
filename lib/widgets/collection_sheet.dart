@@ -1,3 +1,4 @@
+import 'empty_collection.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -70,18 +71,11 @@ class _CollectionSheetState extends State<CollectionSheet> {
         ),
         if (open)
           Positioned(
-            left: 10,
-            right: 10,
-            top: widget.openHeight / 2,
-            child: Text(
-              'Fotografe seu primeiro inseto!',
-              textAlign: TextAlign.center,
-              style: label.copyWith(
-                fontSize: 18,
-                fontVariations: const [FontVariation("wght", 400)],
-                fontWeight: FontWeight.w400,
-              ),
-            ),
+            top: widget.closedHeight,
+            bottom: 0,
+            left: 20,
+            right: 20,
+            child: const EmptyCollection(),
           ),
       ],
     ),
