@@ -1,3 +1,4 @@
+import '../widgets/delete_button.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -99,6 +100,12 @@ class _FlowerViewState extends State<FlowerView> {
               else
                 const CloseButton(color: Colors.white),
               const Spacer(),
+              if (!editing)
+                DeleteButton(
+                  collection: widget.album,
+                  item: widget.photo,
+                  flower: true,
+                ),
               if (editing)
                 FilledButton(
                   onPressed: busy ? null : save,

@@ -55,6 +55,18 @@ class TestCollection extends ChangeNotifier implements Collection {
   @override
   bool get readError => false;
   @override
+  Future<void> remove(Sighting item) async {
+    items.remove(item);
+    notifyListeners();
+  }
+
+  @override
+  Future<void> edit(String id, String title, String description) async {
+    items.single.row.addAll({'title': title, 'description': description});
+    notifyListeners();
+  }
+
+  @override
   Future<void> addFlower(Uint8List png) async {
     items.add(
       Sighting({}, File('assets/images/floresta-splash.png'), pending: true),
@@ -184,7 +196,17 @@ void main() {
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
     expect(album.items, hasLength(1));
-    await tester.tap(find.byType(CloseButton));
+    await tester.tap(find.byTooltip('Apagar foto'));
+    await tester.pumpAndSettle();
+    expect(find.text('Apagar foto do álbum?'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(album.items, hasLength(1));
+    await tester.tap(find.byTooltip('Apagar foto'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apagar'));
+    await tester.pumpAndSettle();
+    expect(album.items, isEmpty);
     await tester.pumpAndSettle();
     expect(find.byType(InteractiveViewer), findsNothing);
   });
@@ -228,6 +250,25 @@ void main() {
       find.bySemanticsLabel(RegExp('Sincronização pendente')),
       findsOneWidget,
     );
+    expect(tester.getTopLeft(find.text('COLEÇÃO')).dy, lessThan(100));
+    await tester.tap(find.byType(Image).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Editar card'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextFormField).last,
+      'No jardim, depois da chuva.',
+    );
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+    expect(find.text('No jardim, depois da chuva.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Apagar card'));
+    await tester.pumpAndSettle();
+    expect(find.text('Apagar card da coleção?'), findsOneWidget);
+    await tester.tap(find.text('Apagar'));
+    await tester.pumpAndSettle();
+    expect(album.items, isEmpty);
+    expect(find.text('COLEÇÃO'), findsOneWidget);
   });
   testWidgets('Permissão negada, nova tentativa e cancelamento', (
     tester,

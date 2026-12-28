@@ -179,7 +179,7 @@ class _CameraScreenState extends State<CameraScreen>
                   bottom: 0,
                   child: CollectionSheet(
                     collection: widget.collection,
-                    openHeight: height * 266 / 847,
+                    openHeight: height - 4,
                     closedHeight: 65,
                   ),
                 ),

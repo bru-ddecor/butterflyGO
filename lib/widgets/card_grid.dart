@@ -1,3 +1,4 @@
+import '../screens/card_detail.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../services/collection.dart';
@@ -34,69 +35,77 @@ class CardGrid extends StatelessWidget {
             color: sky,
             borderRadius: BorderRadius.circular(20),
             clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                Expanded(
-                  child: SizedBox.expand(
-                    child: Image.file(
-                      card.image,
-                      cacheWidth: 480,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, e, t) =>
-                          const Icon(Icons.broken_image_outlined),
-                    ),
-                  ),
+            child: InkWell(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CardDetail(collection, card.id),
                 ),
-                Semantics(
-                  button: true,
-                  child: InkWell(
-                    onTap: () => _edit(context, card),
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 7),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              card.editableTitle.isEmpty
-                                  ? 'adicionar título'
-                                  : card.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: forest,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const Icon(
-                            Icons.edit_outlined,
-                            semanticLabel: 'Editar título',
-                            size: 18,
-                            color: forest,
-                          ),
-                          if (card.pending || card.titlePending) ...[
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.cloud_upload_outlined,
-                              semanticLabel: 'Sincronização pendente',
-                              size: 18,
-                              color: forest,
-                            ),
-                          ],
-                        ],
+              ),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SizedBox.expand(
+                      child: Image.file(
+                        card.image,
+                        cacheWidth: 480,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, e, t) =>
+                            const Icon(Icons.broken_image_outlined),
                       ),
                     ),
                   ),
-                ),
-                if ((card.row['description'] as String).isNotEmpty)
-                  Text(
-                    card.row['description'],
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Semantics(
+                    button: true,
+                    child: InkWell(
+                      onTap: () => _edit(context, card),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 7),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                card.editableTitle.isEmpty
+                                    ? 'adicionar título'
+                                    : card.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: forest,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.edit_outlined,
+                              semanticLabel: 'Editar título',
+                              size: 18,
+                              color: forest,
+                            ),
+                            if (card.pending || card.titlePending) ...[
+                              const SizedBox(width: 4),
+                              const Icon(
+                                Icons.cloud_upload_outlined,
+                                semanticLabel: 'Sincronização pendente',
+                                size: 18,
+                                color: forest,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-              ],
+                  if ((card.row['description'] as String).isNotEmpty)
+                    Text(
+                      card.row['description'],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+              ),
             ),
           );
         },

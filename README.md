@@ -81,3 +81,10 @@ Testes sem credenciais reais com `flutter test` e `node --test supabase/tests/ve
 ### Interrupção do acesso
 
 Em caso de término da licença, remova `YOUVERSION_APP_KEY` de **Edge Functions → Secrets** e desative a função `verse`. Revogue a chave no portal. A função sem chave recusa novas consultas. Uma passagem já exibida sai da interface ao pausar o app ou sair da home. Não há remoção instantânea em aparelhos já abertos. Verifique também a remoção de eventuais cópias externas. A decisão de usar o intermediário é do projeto e não constitui confirmação contratual da Biblica.
+
+## Abrir, editar e apagar
+
+- Toque na alça da coleção ou arraste-a para cima. A folha chega ao topo da área útil. Role a grade para ver os cards que não couberem. Arraste a alça para baixo para recolher.
+- Toque na imagem do card para ver a foto completa, o título e a descrição. O lápis nessa tela permite editar os dois campos offline. O lápis da grade continua editando o título.
+- Para apagar um card ou uma foto do álbum de flores, abra a imagem, toque na lixeira e confirme em **Apagar**. **Cancelar** mantém o item. Apagar um card remove também seu título e sua descrição. O app não remove a foto da galeria do celular.
+- A exclusão fica registrada no aparelho até que o Supabase confirme a remoção. Se estiver offline, reconecte e mantenha o app aberto para sincronizar. Antes de limpar dados ou desinstalar, confira se os envios e as exclusões chegaram ao servidor.

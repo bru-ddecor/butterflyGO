@@ -36,6 +36,7 @@ class Sighting {
 }
 
 abstract interface class CardCloud {
+  Future<void> deleteItem(String id, List<String> paths);
   Future<void> updateTitle(Sighting card);
   Future<void> upload(Sighting card);
   Stream<Map<String, dynamic>> rows();
@@ -75,6 +76,7 @@ class Collection extends ChangeNotifier {
   final String owner;
   final Future<Directory> Function() root;
   final CardCloud cloud;
+  final _deletions = <String, List<String>>{};
   final _items = <String, Sighting>{};
   List<Sighting> get items =>
       _items.values.toList()..sort((a, b) => b.date.compareTo(a.date));
@@ -137,6 +139,13 @@ class Collection extends ChangeNotifier {
         if (f is! File || !f.path.endsWith('.json')) continue;
         try {
           final data = jsonDecode(await f.readAsString());
+          if (data['deleted'] == true) {
+            if (data['owner'] == owner &&
+                Uuid.isValidUUID(fromString: data['id'])) {
+              _deletions[data['id']] = List<String>.from(data['paths']);
+            }
+            continue;
+          }
           final name = _filename(data['row']['id'], data['row']['photo_path']);
           final file = File('${dir.path}/$name');
           final card = Sighting(
@@ -163,17 +172,67 @@ class Collection extends ChangeNotifier {
     unawaited(sync());
   }
 
-  Future<void> rename(String id, String value) async {
+  // A confirmação substitui o JSON do item por uma exclusão pendente, mesmo offline.
+  Future<void> remove(Sighting item) async {
+    final write = _writes.then((_) async {
+      if (_closed || _items[item.id] != item) {
+        throw StateError('Este item mudou.');
+      }
+      final paths = [item.path, ...item.previousPaths];
+      final path = '${(await directory).path}/${item.id}.json';
+      final tmp = File('$path.tmp');
+      await tmp.writeAsString(
+        jsonEncode({
+          'deleted': true,
+          'owner': owner,
+          'id': item.id,
+          'paths': paths,
+        }),
+        flush: true,
+      );
+      await tmp.rename(path);
+      _deletions[item.id] = paths;
+      _items.remove(item.id);
+      _changed();
+    });
+    _writes = write.catchError((Object _) {});
+    await write;
+    unawaited(sync());
+  }
+
+  Future<void> _flushDeletes() async {
+    for (final entry in _deletions.entries.toList()) {
+      if (_closed) return;
+      try {
+        final dir = await directory;
+        for (final path in entry.value) {
+          final file = File('${dir.path}/${_filename(entry.key, path)}');
+          if (await file.exists()) await file.delete();
+        }
+        await cloud.deleteItem(entry.key, entry.value);
+        await File('${dir.path}/${entry.key}.json').delete();
+        _deletions.remove(entry.key);
+      } on Exception {
+        // Tentar novamente ao reconectar, sem restaurar a foto durante a leitura.
+      }
+    }
+  }
+
+  Future<void> rename(String id, String value) =>
+      edit(id, value, _items[id]!.row['description'] as String);
+  Future<void> edit(String id, String value, String description) async {
     if (_flowers) throw StateError("Álbum sem títulos");
     final old = _items[id]!;
-    final title = value.trim();
-    if (title.isEmpty || title == old.title) return;
+    final title = value.trim().isEmpty ? old.title : value.trim();
+    if (title == old.title && description.trim() == old.row['description']) {
+      return;
+    }
     final edited = Sighting(
-      {...old.row, 'title': title},
+      {...old.row, 'title': title, 'description': description.trim()},
       old.image,
       titlePending: true,
     );
-    await _record(edited, old.pending);
+    await _record(edited, old.pending, replacing: old);
     unawaited(sync());
   }
 
@@ -295,9 +354,11 @@ class Collection extends ChangeNotifier {
   }
 
   Future<void> _syncOnce() async {
+    await _flushDeletes();
     for (final card in items.where((c) => c.pending || c.titlePending)) {
       if (_closed) return;
       try {
+        if (_items[card.id] != card) continue;
         if (card.pending) await cloud.upload(card);
         if (card.titlePending) await cloud.updateTitle(card);
         await _record(card, false, acknowledged: true);
@@ -313,7 +374,8 @@ class Collection extends ChangeNotifier {
         final id = row['id'] as String;
         final path = row['photo_path'] as String;
         final prior = _items[id];
-        if ((prior != null &&
+        if (_deletions.containsKey(id) ||
+            (prior != null &&
                 (!_flowers || prior.pending || prior.path == path)) ||
             row['user_id'] != owner ||
             !path.startsWith('$owner/') ||

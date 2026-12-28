@@ -7,9 +7,18 @@ class Cloud implements CardCloud {
   bool offline = true;
   int uploads = 0;
   @override
+  Future<void> deleteItem(String id, List<String> paths) async {
+    if (offline) throw const SocketException('offline');
+    cards.remove(id);
+    for (final p in paths) {
+      files.remove(p);
+    }
+  }
+
+  @override
   Future<void> updateTitle(Sighting card) async {
     if (offline) throw const SocketException('offline');
-    cards[card.id]!['title'] = card.title;
+    cards[card.id]!.addAll(card.row);
   }
 
   final cards = <String, Map<String, dynamic>>{};
@@ -159,4 +168,50 @@ void main() {
       }
     },
   );
+
+  for (final flowers in [true, false]) {
+    test(
+      'Apagar offline persiste após reabrir e remove o arquivo remoto (flores: $flowers)',
+      () async {
+        final dir = await Directory.systemTemp.createTemp();
+        addTearDown(() => dir.delete(recursive: true));
+        final cloud = Cloud()..offline = false;
+        Collection create() => flowers
+            ? Collection.flowers('a', () async => dir, cloud)
+            : Collection('a', () async => dir, cloud);
+        final first = create();
+        final source = File('assets/images/icone-camera.png');
+        if (flowers) {
+          await first.addFlower(await source.readAsBytes());
+        } else {
+          await first.add(source, DateTime.now(), Category.other);
+        }
+        await first.sync();
+        if (!flowers) {
+          await first.edit(first.items.single.id, 'Grilo', 'No jardim');
+          await first.sync();
+          expect(cloud.cards.values.single['description'], 'No jardim');
+        }
+        final item = first.items.single;
+        cloud.offline = true;
+        await first.remove(item);
+        await first.sync(refresh: true);
+        expect(first.items, isEmpty);
+        expect(await item.image.exists(), false);
+        expect(await source.exists(), true);
+        expect(cloud.cards.length, 1);
+        first.dispose();
+        final second = create();
+        await second.open();
+        await second.sync(refresh: true);
+        expect(second.items, isEmpty);
+        cloud.offline = false;
+        await second.sync(refresh: true);
+        expect(cloud.cards, isEmpty);
+        expect(cloud.files, isEmpty);
+        expect(second.items, isEmpty);
+        second.dispose();
+      },
+    );
+  }
 }

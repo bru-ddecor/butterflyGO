@@ -12,7 +12,7 @@ void main() {
     'Supabase envia flores somente para a pasta e a tabela do álbum',
     () async {
       const owner = '11111111-1111-1111-1111-111111111111';
-      const path = '$owner/photo.png';
+      const path = '$owner/22222222-2222-2222-2222-222222222222.png';
       final row = {
         'id': '22222222-2222-2222-2222-222222222222',
         'user_id': owner,
@@ -51,7 +51,16 @@ void main() {
               return http.Response('', 201, request: req);
             }
             expect(req.url.queryParameters['user_id'], 'eq.$owner');
+            if (req.method == 'DELETE') {
+              expect(req.url.queryParameters['id'], 'eq.${row['id']}');
+              return http.Response('', 204, request: req);
+            }
             return http.Response(jsonEncode([row]), 200, request: req);
+          }
+          if (req.method == 'DELETE') {
+            expect(url, endsWith('/object/flower-photos'));
+            expect(jsonDecode(req.body)['prefixes'], [path]);
+            return http.Response('[]', 200, request: req);
           }
           expect(url, endsWith('/flower-photos/$path'));
           if (req.method == 'POST') {
@@ -75,7 +84,8 @@ void main() {
       await cloud.upload(photo);
       expect(await cloud.rows().toList(), [row]);
       expect(await cloud.download(path), [1, 2, 3]);
-      expect(calls, ['POST', 'POST', 'GET', 'GET']);
+      await cloud.deleteItem(photo.id, [path]);
+      expect(calls, ['POST', 'POST', 'GET', 'GET', 'GET', 'DELETE', 'DELETE']);
     },
   );
 }

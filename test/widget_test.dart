@@ -111,6 +111,7 @@ void main() {
       await tester.drag(find.text('COLEÇÃO'), const Offset(0, -120));
       await tester.pumpAndSettle();
       expect(invite, findsOneWidget);
+      expect(tester.getTopLeft(find.text('COLEÇÃO')).dy, lessThan(100));
     });
   }
 }

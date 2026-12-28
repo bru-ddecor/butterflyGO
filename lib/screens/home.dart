@@ -123,7 +123,7 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
             child: CollectionSheet(
               key: sheet,
               collection: collection,
-              openHeight: height - buttonTop - 91,
+              openHeight: height - 4,
             ),
           ),
         ],

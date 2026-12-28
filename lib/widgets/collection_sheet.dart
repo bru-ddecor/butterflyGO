@@ -20,12 +20,14 @@ class CollectionSheet extends StatefulWidget {
 class CollectionSheetState extends State<CollectionSheet> {
   bool open = false;
   void expand() => setState(() => open = true);
-  double drag = 0;
+  double? dragHeight;
   @override
   Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 350),
+    duration: dragHeight == null
+        ? const Duration(milliseconds: 300)
+        : Duration.zero,
     curve: Curves.easeInOutCubic,
-    height: open ? widget.openHeight : widget.closedHeight,
+    height: dragHeight ?? (open ? widget.openHeight : widget.closedHeight),
     decoration: const BoxDecoration(
       color: forest,
       boxShadow: softShadow,
@@ -44,12 +46,24 @@ class CollectionSheetState extends State<CollectionSheet> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() => open = !open),
-              onVerticalDragStart: (_) => drag = 0,
-              onVerticalDragUpdate: (event) => drag += event.delta.dy,
-              onVerticalDragEnd: (event) {
-                final speed = drag != 0 ? drag : event.primaryVelocity ?? 0;
-                if (speed != 0) setState(() => open = speed < 0);
-              },
+              onVerticalDragStart: (_) =>
+                  dragHeight = open ? widget.openHeight : widget.closedHeight,
+              onVerticalDragUpdate: (event) => setState(() {
+                dragHeight = (dragHeight! - event.delta.dy).clamp(
+                  widget.closedHeight,
+                  widget.openHeight,
+                );
+              }),
+              onVerticalDragCancel: () => setState(() => dragHeight = null),
+              onVerticalDragEnd: (event) => setState(() {
+                final movement =
+                    dragHeight! -
+                    (open ? widget.openHeight : widget.closedHeight);
+                if (movement.abs() > 30) {
+                  open = movement > 0;
+                }
+                dragHeight = null;
+              }),
               child: Stack(
                 alignment: Alignment.topCenter,
                 children: [
@@ -73,7 +87,7 @@ class CollectionSheetState extends State<CollectionSheet> {
             ),
           ),
         ),
-        if (open)
+        if (open || dragHeight != null)
           Positioned(
             top: widget.closedHeight,
             bottom: 0,

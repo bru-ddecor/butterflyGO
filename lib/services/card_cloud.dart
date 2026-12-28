@@ -45,11 +45,36 @@ class SupabaseCards implements CardCloud {
   }
 
   @override
+  Future<void> deleteItem(String id, List<String> paths) async {
+    _check();
+    final current = await client
+        .from(table)
+        .select('photo_path')
+        .eq('user_id', owner)
+        .eq('id', id)
+        .maybeSingle();
+    final files = {
+      ...paths,
+      if (current != null) current['photo_path'] as String,
+    };
+    if (files.any(
+      (path) =>
+          !path.startsWith('$owner/$id.') && !path.startsWith('$owner/$id-'),
+    )) {
+      throw const FormatException('Caminho inesperado');
+    }
+    _check();
+    await client.storage.from(bucket).remove(files.toList());
+    _check();
+    await client.from(table).delete().eq('user_id', owner).eq('id', id);
+  }
+
+  @override
   Future<void> updateTitle(Sighting card) async {
     _check();
     await client
         .from(table)
-        .update({'title': card.title})
+        .update({'title': card.title, 'description': card.row['description']})
         .eq('user_id', owner)
         .eq('id', card.id)
         .select('id')
