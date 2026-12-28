@@ -62,3 +62,11 @@ O mosaico mantém as proporções, sem espaçamento entre fotos. A altura das fi
 A data registrada é a da importação. A sincronização usa a tabela `flower_photos` e o bucket privado `flower-photos`, separados da coleção.
 
 Nas capturas do álbum, a [foto de demonstração](https://www.flickr.com/photos/vultilion/6056698931/) é creditada a danielbuechele conforme a distribuição do scikit-learn, sob [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). O mosaico de teste inclui recortes manuais da mesma imagem para demonstrar proporções diferentes. A foto não acompanha o aplicativo.
+
+## Versículo da home (RF014 e RNF012)
+
+O app consulta a [YouVersion Platform](https://platform.youversion.com/) ao criar a home. Sorteia referências dos dois Testamentos, selecionadas pela compreensão fora do capítulo. Dá prioridade à ARC e aceita a NTLH como alternativa. Guarda apenas a última referência para evitar repetição consecutiva. Sem configuração, sem resposta válida ou sem rede, permanece o exemplo de Salmos 23:1.
+
+Antes de ativar, registre o app e confira as versões autorizadas, atribuição e condições de uso. Use apenas uma App Key autorizada para distribuição no cliente móvel. Configure `YOUVERSION_APP_KEY` no arquivo local ignorado ou em **Settings → Secrets and variables → Actions → Variables** no GitHub. O valor entra no APK e pode ser extraído. Nunca use uma credencial confidencial nesse campo.
+
+Para validar, abra a home com internet, confira a referência e a sigla da tradução, feche e reabra o app. A referência deve mudar. Abrir a folha da coleção não deve mudar o versículo. Repita sem rede para verificar o exemplo local. O teste automatizado usa respostas simuladas e não comprova a licença nem a disponibilidade real.
