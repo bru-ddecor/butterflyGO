@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import '../services/collection.dart';
 import '../theme/app_theme.dart';
@@ -46,29 +47,47 @@ class CardGrid extends StatelessWidget {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          card.title,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: forest,
-                            fontWeight: FontWeight.bold,
+                Semantics(
+                  button: true,
+                  child: InkWell(
+                    onTap: () => _edit(context, card),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 7),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              card.editableTitle.isEmpty
+                                  ? 'adicionar título'
+                                  : card.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: forest,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
-                        ),
+                          const Icon(
+                            Icons.edit_outlined,
+                            semanticLabel: 'Editar título',
+                            size: 18,
+                            color: forest,
+                          ),
+                          if (card.pending || card.titlePending) ...[
+                            const SizedBox(width: 4),
+                            const Icon(
+                              Icons.cloud_upload_outlined,
+                              semanticLabel: 'Sincronização pendente',
+                              size: 18,
+                              color: forest,
+                            ),
+                          ],
+                        ],
                       ),
-                      if (card.pending)
-                        const Icon(
-                          Icons.cloud_upload_outlined,
-                          semanticLabel: 'Sincronização pendente',
-                          size: 18,
-                          color: forest,
-                        ),
-                    ],
+                    ),
                   ),
                 ),
                 if ((card.row['description'] as String).isNotEmpty)
@@ -84,4 +103,44 @@ class CardGrid extends StatelessWidget {
       );
     },
   );
+
+  Future<void> _edit(BuildContext context, Sighting card) async {
+    var title = card.editableTitle;
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: const Text('Editar título', style: greetingStyle),
+        content: TextFormField(
+          autofocus: true,
+          initialValue: title,
+          decoration: const InputDecoration(hintText: 'adicionar título'),
+          onChanged: (value) => title = value,
+          onFieldSubmitted: (value) => Navigator.pop(dialog, value),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, title),
+            child: const Text('Salvar'),
+          ),
+        ],
+      ),
+    );
+    if (result == null || !context.mounted) return;
+    try {
+      await collection.rename(card.id, result);
+    } on FileSystemException {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Não foi possível salvar o título no aparelho.'),
+          ),
+        );
+      }
+    }
+  }
 }

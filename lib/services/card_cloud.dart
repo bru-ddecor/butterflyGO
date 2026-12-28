@@ -33,6 +33,18 @@ class SupabaseCards implements CardCloud {
   }
 
   @override
+  Future<void> updateTitle(Sighting card) async {
+    _check();
+    await client
+        .from('cards')
+        .update({'title': card.title})
+        .eq('user_id', owner)
+        .eq('id', card.id)
+        .select('id')
+        .single();
+  }
+
+  @override
   Stream<Map<String, dynamic>> rows() async* {
     for (var start = 0; ; start += 100) {
       _check();

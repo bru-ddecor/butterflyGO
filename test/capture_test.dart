@@ -45,6 +45,12 @@ class TestCollection extends ChangeNotifier implements Collection {
   Future<void> open() async {}
   @override
   Future<void> sync({bool refresh = false}) async {}
+  @override
+  Future<void> rename(String id, String value) async {
+    items.single.row['title'] = value;
+    notifyListeners();
+  }
+
   int calls = 0;
   Category? category;
   String? saved;
@@ -123,7 +129,7 @@ void main() {
     addTearDown(tester.view.reset);
     album.items.add(
       Sighting(
-        {'title': 'não identificado', 'description': ''},
+        {'id': '1', 'title': 'não identificado', 'description': ''},
         File('assets/images/floresta-splash.png'),
         pending: true,
       ),
@@ -141,7 +147,13 @@ void main() {
     );
     await tester.tap(find.text('COLEÇÃO'));
     await tester.pumpAndSettle();
-    expect(find.text('não identificado'), findsOneWidget);
+    expect(find.text('adicionar título'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Asas azuis');
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Asas azuis'), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp('Sincronização pendente')),
       findsOneWidget,

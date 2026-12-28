@@ -44,7 +44,7 @@ Os testes usam sessões e respostas HTTP simuladas. No aparelho, verifique o ret
 
 1. Abra a câmera pela home. Negue a permissão e confira a mensagem. Autorize a câmera nas configurações do aparelho se o sistema bloquear novos pedidos.
 2. Toque para uma foto ou mantenha pressionado para fotos sucessivas. A velocidade depende do aparelho. Feche pelo X e confira que nenhum card apareceu.
-3. Repita, toque na miniatura favorita e em **Usar esta foto**. Escolha a categoria e confirme em **Adicionar à coleção**. Deve aparecer um único card com o título “não identificado”.
+3. Repita, toque na miniatura favorita e em **Usar esta foto**. Escolha a categoria e confirme em **Adicionar à coleção**. Deve aparecer um único card com “adicionar título”. Toque no lápis, escreva o título e salve, mesmo sem internet.
 4. Repita em modo avião. Reabra o app e confira a foto local e o símbolo de envio pendente. Reconecte e mantenha a home aberta. O app tenta novamente a cada 30 segundos. Verifique se o símbolo desaparece e se o card aparece uma única vez ao acessar a conta em outro aparelho. Evite desinstalar ou limpar os dados enquanto houver envios pendentes.
 
 As capturas em [docs/telas](docs/telas) usam uma câmera simulada com a foto da floresta durante os testes de interface.

@@ -5,13 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 
 class Cloud implements CardCloud {
   bool offline = true;
+  int uploads = 0;
+  @override
+  Future<void> updateTitle(Sighting card) async {
+    if (offline) throw const SocketException('offline');
+    cards[card.id]!['title'] = card.title;
+  }
+
   final cards = <String, Map<String, dynamic>>{};
   final files = <String, Uint8List>{};
   @override
   Future<void> upload(Sighting card) async {
     if (offline) throw const SocketException('offline');
+    uploads++;
     files[card.path] = await card.image.readAsBytes();
-    cards[card.id] = card.row;
+    cards.putIfAbsent(card.id, () => Map.of(card.row));
   }
 
   @override
@@ -50,6 +58,21 @@ void main() {
       await second.sync(refresh: true);
       expect(cloud.cards.keys, [saved.id]);
       expect(cloud.files.keys, ['a/${saved.id}.jpg']);
+      cloud.offline = true;
+      await second.rename(saved.id, '  Visitante  ');
+      expect(second.items.single.titlePending, true);
+      expect(cloud.cards[saved.id]!['title'], 'não identificado');
+      second.dispose();
+      final reopened = Collection('a', () async => dir, cloud);
+      await reopened.open();
+      expect(reopened.items.single.title, 'Visitante');
+      cloud.offline = false;
+      await reopened.sync();
+      await pumpEventQueue();
+      expect(reopened.items.single.titlePending, false);
+      expect(cloud.cards[saved.id]!['title'], 'Visitante');
+      expect(cloud.uploads, 1);
+      reopened.dispose();
       final other = Collection('b', () async => dir, cloud);
       await other.open();
       await pumpEventQueue();
@@ -62,7 +85,6 @@ void main() {
       await restored.sync();
       expect(restored.items.single.id, saved.id);
       expect(await restored.items.single.image.readAsBytes(), [1, 2, 3]);
-      second.dispose();
       other.dispose();
       restored.dispose();
     },
