@@ -22,9 +22,10 @@ class _EmptyCollectionState extends State<EmptyCollection> {
   @override
   Widget build(BuildContext context) {
     const style = TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 18,
-      height: 1.25,
+      fontFamily: 'Nunito',
+      fontVariations: [FontVariation("wght", 550)],
+      fontSize: 17,
+      height: 1.35,
       color: Colors.white,
       letterSpacing: 0,
     );
@@ -47,7 +48,7 @@ class _EmptyCollectionState extends State<EmptyCollection> {
                 groupId: group,
                 child: Material(
                   color: sky,
-                  elevation: 2,
+                  elevation: 1,
                   borderRadius: BorderRadius.circular(16),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -56,8 +57,9 @@ class _EmptyCollectionState extends State<EmptyCollection> {
                       child: const Text(
                         explanation,
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'Nunito',
                           fontSize: 16,
+                          fontVariations: [FontVariation("wght", 550)],
                           height: 1.3,
                           color: forest,
                         ),
@@ -71,7 +73,7 @@ class _EmptyCollectionState extends State<EmptyCollection> {
           child: CompositedTransformTarget(
             link: anchor,
             child: SizedBox(
-              width: double.infinity,
+              width: 268,
               child: Text.rich(
                 TextSpan(
                   children: [
@@ -97,12 +99,13 @@ class _EmptyCollectionState extends State<EmptyCollection> {
                             child: const Text(
                               'bichinho',
                               style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontWeight: FontWeight.w400,
-                                fontSize: 18,
-                                height: 1.25,
+                                fontFamily: 'Nunito',
+                                fontVariations: [FontVariation("wght", 800)],
+                                fontSize: 17,
+                                height: 1.35,
                                 letterSpacing: 0,
                                 decoration: TextDecoration.underline,
+                                decorationThickness: 2,
                                 decorationColor: Colors.white,
                               ),
                             ),

@@ -73,9 +73,14 @@ class _Welcome extends StatelessWidget {
             ),
             if (signUp) ...[
               const Positioned(
-                left: 148,
-                top: 206,
-                child: Text('SIGN UP WITH', style: label),
+                left: 0,
+                right: 0,
+                top: 203,
+                child: Text(
+                  'SIGN UP WITH',
+                  textAlign: TextAlign.center,
+                  style: label,
+                ),
               ),
               Positioned(
                 top: 228,
@@ -95,7 +100,8 @@ class _Welcome extends StatelessWidget {
                         height: 43,
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(5),
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: softShadow,
                         ),
                         child: Row(
                           children: [
@@ -109,9 +115,11 @@ class _Welcome extends StatelessWidget {
                               'Google',
                               style: label.copyWith(
                                 color: leaf,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                                letterSpacing: 0.1,
+                                fontWeight: FontWeight.w700,
                                 fontVariations: const [
-                                  FontVariation("wght", 600),
+                                  FontVariation("wght", 750),
                                 ],
                               ),
                             ),

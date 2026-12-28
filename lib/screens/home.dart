@@ -1,3 +1,4 @@
+import '../widgets/profile_placeholder.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
@@ -33,19 +34,32 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.only(left: 48, right: 20),
               decoration: BoxDecoration(
                 color: sky,
+                boxShadow: softShadow,
                 borderRadius: BorderRadius.circular(30),
               ),
               child: const FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  '“O Senhor é\nmeu Pastor, e\nnada me\nfaltará”\n\nSalmos 23:1',
-                  style: TextStyle(
-                    fontFamily: 'Inclusive Sans',
-                    fontSize: 20,
-                    height: 1.2,
-                    color: Colors.black,
-                    letterSpacing: 0,
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '“O Senhor é\nmeu Pastor, e\nnada me\nfaltará”',
+                      style: verseStyle,
+                    ),
+                    SizedBox(height: 20),
+                    Text(
+                      'Salmos 23:1',
+                      style: TextStyle(
+                        fontFamily: 'Nunito',
+                        color: Colors.black,
+                        fontSize: 15,
+                        height: 1.2,
+                        letterSpacing: 0.45,
+                        fontVariations: [FontVariation('wght', 700)],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -140,6 +154,7 @@ class _CameraButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: forest,
+          boxShadow: softShadow,
           borderRadius: BorderRadius.circular(25),
         ),
         child: Image.asset('assets/images/icone-camera.png', width: 65),
@@ -178,28 +193,16 @@ class _HeaderState extends State<_Header> {
     color: sky,
     child: Stack(
       children: [
-        Positioned(
-          left: 22,
-          top: 9,
-          child: Image.asset(
-            'assets/images/foto-perfil-exemplo.png',
-            width: 62,
-          ),
-        ),
+        const Positioned(left: 22, top: 9, child: ProfilePlaceholder()),
         Positioned(
           left: 99,
           right: 72,
-          top: 35,
+          top: 29,
           child: Text(
             greeting(hour, exampleName),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 20,
-              height: 1.2,
-              color: Colors.black,
-              letterSpacing: 0,
-            ),
+            style: greetingStyle,
           ),
         ),
         Positioned(

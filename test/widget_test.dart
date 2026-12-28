@@ -6,7 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
-    for (final family in ["Inter", "Inclusive Sans"]) {
+    final icons = FontLoader("MaterialIcons")
+      ..addFont(rootBundle.load("fonts/MaterialIcons-Regular.otf"));
+    await icons.load();
+    for (final family in ["Nunito", "Fraunces"]) {
       final loader = FontLoader(family)
         ..addFont(
           rootBundle.load("assets/fonts/${family.replaceAll(" ", "")}.ttf"),

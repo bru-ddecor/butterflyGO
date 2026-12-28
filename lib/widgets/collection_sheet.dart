@@ -25,6 +25,7 @@ class _CollectionSheetState extends State<CollectionSheet> {
     height: open ? widget.openHeight : widget.closedHeight,
     decoration: const BoxDecoration(
       color: forest,
+      boxShadow: softShadow,
       borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
     ),
     child: Stack(
