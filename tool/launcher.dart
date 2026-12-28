@@ -17,35 +17,23 @@ void main() {
     canvas.translate(7, 20);
     flower.paint(canvas, const Size.square(76));
     canvas.restore();
-    canvas.translate(74, 23);
-    canvas.rotate(.38);
-    canvas.scale(.82);
-    final ink = Paint()..color = const Color(0xff19305c);
-    for (final side in [-1.0, 1.0]) {
-      canvas.save();
-      canvas.scale(side, 1);
-      canvas.drawPath(
-        Path()
-          ..moveTo(1, 1)
-          ..cubicTo(2, -5, 12, -14, 15, -12)
-          ..cubicTo(17, -10, 15, 0, 8, 1)
-          ..cubicTo(16, 5, 8, 14, 4, 10)
-          ..quadraticBezierTo(1, 7, 1, 1),
-        ink,
+    // Recorte da borboleta no PNG original do Figma, sem as letras da marca.
+    await tester.runAsync(() async {
+      final codec = await instantiateImageCodec(
+        File('assets/images/logo-butterfly-go.png').readAsBytesSync(),
       );
-      canvas.drawPath(
-        Path()
-          ..moveTo(0, -3)
-          ..quadraticBezierTo(1, -7, 4, -9),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = 1
-          ..color = ink.color,
+      final logo = (await codec.getNextFrame()).image;
+      expect(logo.width, 633);
+      expect(logo.height, 342);
+      canvas.drawImageRect(
+        logo,
+        const Rect.fromLTWH(340, 39, 94, 87),
+        const Rect.fromLTWH(60, 10, 94 * .31, 87 * .31),
+        Paint()..filterQuality = FilterQuality.high,
       );
-      canvas.restore();
-    }
-    canvas.drawOval(const Rect.fromLTWH(-1.1, -4, 2.2, 13), ink);
+      logo.dispose();
+      codec.dispose();
+    });
     final picture = recorder.endRecording();
     await tester.runAsync(() async {
       final image = await picture.toImage(2000, 2000);
