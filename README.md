@@ -87,7 +87,7 @@ Em caso de término da licença, remova `YOUVERSION_APP_KEY` de **Edge Functions
 Antes de usar esta versão, execute [a migração das anotações](supabase/migrations/20261228000100_card_notes.sql) no SQL Editor do Supabase. A coluna usa as políticas de acesso já definidas em `cards`.
 
 - No fim do card, abra **Minhas anotações** pelo lápis. Em modo avião, salve um texto e reabra o app para conferir. Reconecte para sincronizar. Para limpar a anotação, salve o campo vazio.
-- A identificação por IA ainda está desativada. A área de informações fica separada da descrição e das anotações.
+- [Identificar com IA](docs/identificacao.md) exige um card sincronizado, confirmação de envio e revisão antes de aplicar a sugestão. Requer configuração no Supabase.
 
 - Toque na alça da coleção ou arraste-a para cima. A folha chega ao topo da área útil. Role a grade para ver os cards que não couberem. Arraste a alça para baixo para recolher.
 - Toque na imagem do card para ver o título, a descrição e a foto em um visor quadrado. Arraste a foto ou use dois dedos para ampliar sem alterar o arquivo. O lápis nessa tela permite editar os dois campos offline. O lápis da grade continua editando o título.

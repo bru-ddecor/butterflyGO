@@ -1,3 +1,5 @@
+import '../widgets/identify_button.dart';
+import '../services/identification.dart';
 import 'share_card.dart';
 import '../widgets/square_photo.dart';
 import 'package:flutter/material.dart';
@@ -6,7 +8,14 @@ import '../widgets/delete_button.dart';
 import '../theme/app_theme.dart';
 
 class CardDetail extends StatelessWidget {
-  const CardDetail(this.collection, this.id, {super.key, this.flowers});
+  const CardDetail(
+    this.collection,
+    this.id, {
+    super.key,
+    this.flowers,
+    this.service = const SupabaseIdentification(),
+  });
+  final IdentificationService service;
   final Collection collection;
   final Collection? flowers;
   final String id;
@@ -158,57 +167,41 @@ class CardDetail extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: null,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(54),
-                  disabledBackgroundColor: const Color(0xffdfe7d5),
-                  disabledForegroundColor: forest,
-                ),
-                icon: const Icon(Icons.smart_toy_outlined, size: 22),
-                label: const Text(
-                  'Identificar bichinho com IA',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Em breve',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: forest),
-              ),
-              const SizedBox(height: 18),
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xffe5f1ee),
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                padding: const EdgeInsets.all(20),
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Informações e curiosidades',
-                      style: TextStyle(
-                        color: forest,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
+              IdentifyButton(item, collection, service: service),
+              if (description.trim().isEmpty) ...[
+                const SizedBox(height: 18),
+                Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xffe5f1ee),
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  padding: const EdgeInsets.all(20),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Informações e curiosidades',
+                        style: TextStyle(
+                          color: forest,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Faça a identificação do bichinho para liberar as informações',
-                      style: TextStyle(
-                        fontSize: 16,
-                        height: 1.4,
-                        color: forest,
+                      SizedBox(height: 8),
+                      Text(
+                        'Faça a identificação do bichinho para liberar as informações',
+                        style: TextStyle(
+                          fontSize: 16,
+                          height: 1.4,
+                          color: forest,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
+              ],
+              const SizedBox(height: 12),
               Material(
                 color: const Color(0xffeef0dd),
                 borderRadius: BorderRadius.circular(22),

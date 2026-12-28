@@ -284,14 +284,7 @@ void main() {
       find.text('Faça a identificação do bichinho para liberar as informações'),
       findsOneWidget,
     );
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.byWidgetPredicate((w) => w is FilledButton).first,
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(find.text('Identificar com IA'), findsOneWidget);
     final logo = await tester.runAsync(
       () => decodeImageFromList(
         File('assets/images/logo-butterfly-go.png').readAsBytesSync(),
