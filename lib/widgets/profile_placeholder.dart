@@ -1,11 +1,13 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 class ProfilePlaceholder extends StatelessWidget {
-  const ProfilePlaceholder({super.key});
+  const ProfilePlaceholder({super.key, this.photo});
+  final Uint8List? photo;
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Perfil sem foto',
+    label: photo == null ? 'Perfil sem foto' : 'Foto do perfil',
     child: SizedBox.square(
       dimension: 62,
       child: Stack(
@@ -18,11 +20,20 @@ class ProfilePlaceholder extends StatelessWidget {
                 border: Border.all(color: Colors.white, width: 2),
                 boxShadow: softShadow,
               ),
-              child: const Icon(
-                Icons.person_outline_rounded,
-                color: forest,
-                size: 34,
-              ),
+              child: photo != null
+                  ? ClipOval(
+                      child: Image.memory(
+                        photo!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, e, t) =>
+                            const Icon(Icons.person_outline_rounded),
+                      ),
+                    )
+                  : const Icon(
+                      Icons.person_outline_rounded,
+                      color: forest,
+                      size: 34,
+                    ),
             ),
           ),
           Positioned(

@@ -34,10 +34,17 @@ jobs:
         run: flutter pub get
 
       - name: Gerar APK de debug
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         shell: bash
         run: |
+          : "${SUPABASE_URL:?Defina SUPABASE_URL em Actions Variables}"
+          [[ "$SUPABASE_PUBLISHABLE_KEY" == sb_publishable_* ]] || { echo "::error::Verifique SUPABASE_PUBLISHABLE_KEY"; exit 1; }
           log="$RUNNER_TEMP/flutter-build.log"
-          if ! flutter build apk --debug --no-pub 2>&1 | tee "$log"; then
+          if ! flutter build apk --debug --no-pub \
+            --dart-define="SUPABASE_URL=$SUPABASE_URL" \
+            --dart-define="SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY" 2>&1 | tee "$log"; then
             tail -n 45 "$log" | while IFS= read -r line; do
               if [[ -n "$line" ]]; then
                 echo "::error title=Build Android::${line:0:400}"

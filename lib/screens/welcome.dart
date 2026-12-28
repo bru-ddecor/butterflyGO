@@ -1,52 +1,11 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/frame.dart';
-import 'home.dart';
 
-class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
-  @override
-  State<SplashScreen> createState() => _SplashScreenState();
-}
-
-class _SplashScreenState extends State<SplashScreen> {
-  late final Timer timer;
-  @override
-  void initState() {
-    super.initState();
-    timer = Timer(const Duration(seconds: 2), () {
-      Navigator.pushReplacement(
-        context,
-        PageRouteBuilder<void>(
-          pageBuilder: (_, animation, secondary) => const SignUpScreen(),
-          transitionDuration: const Duration(milliseconds: 500),
-          transitionsBuilder: (_, animation, secondary, child) =>
-              FadeTransition(opacity: animation, child: child),
-        ),
-      );
-    });
-  }
-
-  @override
-  void dispose() {
-    timer.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => const _Welcome();
-}
-
-class SignUpScreen extends StatelessWidget {
-  const SignUpScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const _Welcome(signUp: true);
-}
-
-class _Welcome extends StatelessWidget {
-  const _Welcome({this.signUp = false});
-  final bool signUp;
+class Welcome extends StatelessWidget {
+  const Welcome({super.key, this.onGoogle});
+  final VoidCallback? onGoogle;
+  bool get signUp => onGoogle != null;
   @override
   Widget build(BuildContext context) => Frame(
     photo: true,
@@ -102,10 +61,7 @@ class _Welcome extends StatelessWidget {
                   button: true,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (_) => const HomeScreen()),
-                    ),
+                    onTap: onGoogle,
                     child: Center(
                       heightFactor: 48 / 43,
                       child: Container(

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'package:butterfly_go/services/account.dart';
+import 'package:flutter/material.dart';
 import 'package:butterfly_go/main.dart';
 import 'package:butterfly_go/screens/home.dart';
 import 'package:flutter/services.dart';
@@ -31,16 +34,52 @@ void main() {
       expect(greeting(entry.key, 'Bia'), '${entry.value}, Bia!');
     }
   });
+  testWidgets('Sessão restaurada, falha de rede, edição e saída', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 874);
+    addTearDown(tester.view.reset);
+    final account = fake()
+      ..userId = '1'
+      ..profile = const Profile('Bia')
+      ..fail = true;
+    await tester.pumpWidget(ButterflyGoApp(account: account));
+    await tester.pumpAndSettle();
+    expect(find.text('Google'), findsNothing);
+    account.fail = false;
+    await tester.tap(find.text('Tentar novamente'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(', Bia!'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp('Editar perfil')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Sol');
+    await tester.tap(find.text('Salvar alterações'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(', Sol!'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp('Editar perfil')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sair'));
+    await tester.pumpAndSettle();
+    expect(find.text('Google'), findsOneWidget);
+  });
   for (final size in [const Size(402, 874), const Size(320, 568)]) {
     testWidgets('Fluxo completo em $size', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(const ButterflyGoApp());
+      await tester.pumpWidget(ButterflyGoApp(account: fake()));
       expect(find.text('Google'), findsNothing);
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Google'));
+      await tester.pumpAndSettle();
+      expect(find.text('Vamos nos conhecer?'), findsOneWidget);
+      await tester.tap(find.text('Continuar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Informe seu nome ou apelido.'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), ' Bia ');
+      await tester.tap(find.text('Continuar'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Salmos 23:1'), findsOneWidget);
       final invite = find.text(
@@ -49,7 +88,7 @@ void main() {
       expect(invite, findsNothing);
       expect(find.bySemanticsLabel('Menu'), findsNothing);
       expect(
-        find.textContaining(RegExp(r'^(Bom dia|Boa tarde|Boa noite)!$')),
+        find.textContaining(RegExp(r'^(Bom dia|Boa tarde|Boa noite), Bia!$')),
         findsOneWidget,
       );
       await tester.tap(find.text('COLEÇÃO'));
@@ -69,4 +108,43 @@ void main() {
       expect(invite, findsOneWidget);
     });
   }
+}
+
+FakeAccount fake() {
+  final account = FakeAccount();
+  addTearDown(account.events.close);
+  return account;
+}
+
+class FakeAccount implements Account {
+  final events = StreamController<String?>.broadcast();
+  @override
+  String? userId;
+  Profile? profile;
+  bool fail = false;
+  @override
+  Stream<String?> get changes => events.stream;
+  @override
+  Future<void> login() async {
+    events.add(userId = '1');
+  }
+
+  @override
+  Future<void> logout() async {
+    events.add(userId = null);
+  }
+
+  @override
+  Future<Profile?> load(String id) async {
+    if (fail) throw Exception();
+    return profile;
+  }
+
+  @override
+  Future<Profile> save(
+    String id,
+    String name,
+    Profile? current,
+    Uint8List? photo,
+  ) async => profile = Profile(name, photo: photo);
 }

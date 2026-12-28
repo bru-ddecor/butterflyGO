@@ -1,3 +1,4 @@
+import '../services/account.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
@@ -18,14 +19,16 @@ String greeting(int hour, [String? displayName]) {
 }
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.profile, required this.onEdit});
+  final Profile profile;
+  final VoidCallback onEdit;
   @override
   Widget build(BuildContext context) => Frame(
     builder: (height) {
       final buttonTop = height * .62;
       return Stack(
         children: [
-          const _Header(),
+          _Header(profile: profile, onEdit: onEdit),
           Positioned(
             top: 104,
             left: 24,
@@ -39,7 +42,9 @@ class HomeScreen extends StatelessWidget {
             child: _CameraButton(
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const CameraScreen()),
+                MaterialPageRoute(
+                  builder: (_) => CameraScreen(profile: profile),
+                ),
               ),
             ),
           ),
@@ -56,12 +61,13 @@ class HomeScreen extends StatelessWidget {
 }
 
 class CameraScreen extends StatelessWidget {
-  const CameraScreen({super.key});
+  const CameraScreen({super.key, required this.profile});
+  final Profile profile;
   @override
   Widget build(BuildContext context) => Frame(
     builder: (height) => Stack(
       children: [
-        const _Header(),
+        _Header(profile: profile),
         Positioned(
           top: 99,
           right: 16,
@@ -131,7 +137,9 @@ class _CameraButton extends StatelessWidget {
 }
 
 class _Header extends StatefulWidget {
-  const _Header();
+  const _Header({required this.profile, this.onEdit});
+  final Profile profile;
+  final VoidCallback? onEdit;
   @override
   State<_Header> createState() => _HeaderState();
 }
@@ -160,13 +168,24 @@ class _HeaderState extends State<_Header> {
 
     child: Stack(
       children: [
-        const Positioned(left: 22, top: 9, child: ProfilePlaceholder()),
+        Positioned(
+          left: 22,
+          top: 9,
+          child: Semantics(
+            button: widget.onEdit != null,
+            label: widget.onEdit == null ? null : "Editar perfil",
+            child: GestureDetector(
+              onTap: widget.onEdit,
+              child: ProfilePlaceholder(photo: widget.profile.photo),
+            ),
+          ),
+        ),
         Positioned(
           left: 99,
           right: 24,
           top: 29,
           child: Text(
-            greeting(hour),
+            greeting(hour, widget.profile.name),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: greetingStyle,
