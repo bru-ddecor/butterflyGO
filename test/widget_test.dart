@@ -1,3 +1,4 @@
+import 'package:butterfly_go/screens/about_project.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 import 'package:butterfly_go/services/account.dart';
@@ -23,6 +24,27 @@ void main() {
         );
       await loader.load();
     }
+  });
+  testWidgets('Apoio opcional copia somente a chave do teste', (tester) async {
+    String? copied;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = call.arguments['text'];
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: ProjectSheet('teste@example.org')),
+      ),
+    );
+    await tester.ensureVisible(find.text('Copiar chave Pix'));
+    await tester.tap(find.text('Copiar chave Pix'));
+    await tester.pumpAndSettle();
+    expect(copied, 'teste@example.org');
+    expect(find.text('Chave Pix copiada.'), findsOneWidget);
   });
   test('Saudação respeita o horário e o nome escolhido', () {
     for (final entry in {
@@ -63,7 +85,16 @@ void main() {
     expect(find.textContaining(', Sol!'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(RegExp('Editar perfil')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sair'));
+    await tester.tap(find.text('Sobre o Butterfly GO!'));
+    await tester.pumpAndSettle();
+    expect(find.text('Por trás do Butterfly GO!'), findsOneWidget);
+    expect(
+      find.text('Copiar chave Pix'),
+      testPix.isEmpty ? findsNothing : findsOneWidget,
+    );
+    await tester.tap(find.text('Voltar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sair da conta'));
     await tester.pumpAndSettle();
     expect(find.text('Google'), findsOneWidget);
   });

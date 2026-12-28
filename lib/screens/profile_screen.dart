@@ -1,3 +1,4 @@
+import 'about_project.dart';
 import 'dart:typed_data';
 import '../services/gallery.dart';
 import 'package:flutter/material.dart';
@@ -159,9 +160,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onPressed: busy ? null : widget.onCancel,
                     child: const Text('Cancelar'),
                   ),
-                TextButton(
-                  onPressed: busy ? null : widget.onLogout,
-                  child: const Text('Sair'),
+                const Divider(),
+                if (edit)
+                  TextButton.icon(
+                    onPressed: busy ? null : () => showProject(context),
+                    icon: Icon(
+                      testPix.isEmpty
+                          ? Icons.info_outline
+                          : Icons.card_giftcard_rounded,
+                    ),
+                    label: const Text('Sobre o Butterfly GO!'),
+                  ),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: busy ? null : widget.onLogout,
+                    icon: const Icon(Icons.logout_rounded),
+                    label: const Text('Sair da conta'),
+                  ),
                 ),
               ],
             ),

@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      pix:
+        description: 'Chave Pix pública opcional para este APK de teste'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -41,8 +46,11 @@ jobs:
         run: |
           : "${SUPABASE_URL:?Defina SUPABASE_URL em Actions Variables}"
           [[ "$SUPABASE_PUBLISHABLE_KEY" == sb_publishable_* ]] || { echo "::error::Verifique SUPABASE_PUBLISHABLE_KEY"; exit 1; }
+          # Evita imprimir a chave no cabeçalho da etapa.
+          BUTTERFLY_PIX="$(jq -r '.inputs.pix // ""' "$GITHUB_EVENT_PATH")"
           log="$RUNNER_TEMP/flutter-build.log"
           if ! flutter build apk --debug --no-pub \
+            --dart-define="BUTTERFLY_PIX=$BUTTERFLY_PIX" \
             --dart-define="SUPABASE_URL=$SUPABASE_URL" \
             --dart-define="SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY" 2>&1 | tee "$log"; then
             tail -n 45 "$log" | while IFS= read -r line; do
