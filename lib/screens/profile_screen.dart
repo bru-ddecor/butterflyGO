@@ -1,7 +1,7 @@
 import 'dart:typed_data';
-import 'dart:ui' as ui;
+import '../services/gallery.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+
 import '../services/account.dart';
 import '../theme/app_theme.dart';
 import '../widgets/frame.dart';
@@ -40,29 +40,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       error = null;
     });
     try {
-      final picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 768,
-        maxHeight: 768,
-        requestFullMetadata: false,
-      );
-      if (picked == null) return;
-      // Reexportar em PNG evita enviar EXIF e mantém o formato aceito pelo bucket.
-      final codec = await ui.instantiateImageCodec(await picked.readAsBytes());
-      try {
-        final frame = await codec.getNextFrame();
-        try {
-          final data = await frame.image.toByteData(
-            format: ui.ImageByteFormat.png,
-          );
-          if (data == null) throw const FormatException();
-          photo = data.buffer.asUint8List();
-        } finally {
-          frame.image.dispose();
-        }
-      } finally {
-        codec.dispose();
-      }
+      final picked = await pickGalleryPhoto(side: 768);
+      if (picked != null) photo = picked;
     } catch (_) {
       error = 'Não foi possível abrir essa foto. Escolha outra imagem.';
     } finally {

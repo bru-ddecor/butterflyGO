@@ -15,6 +15,7 @@ class Profile {
 
 abstract interface class Account {
   Collection collection(String id);
+  Collection flowers(String id);
   String? get userId;
   Stream<String?> get changes;
   Future<void> login();
@@ -34,6 +35,12 @@ class SupabaseAccount implements Account {
   @override
   Collection collection(String id) =>
       Collection(id, getApplicationSupportDirectory, SupabaseCards(client, id));
+  @override
+  Collection flowers(String id) => Collection.flowers(
+    id,
+    getApplicationSupportDirectory,
+    SupabaseCards.flowers(client, id),
+  );
   Future<void> _cache(String id, Profile profile) async {
     try {
       final prefs = await SharedPreferences.getInstance();

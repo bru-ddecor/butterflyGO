@@ -38,7 +38,11 @@ abstract interface class CardCloud {
 
 // Cada foto é gravada antes do JSON. O JSON publicado por rename confirma o card.
 class Collection extends ChangeNotifier {
-  Collection(this.owner, this.root, this.cloud);
+  Collection(this.owner, this.root, this.cloud) : _flowers = false;
+  Collection.flowers(this.owner, this.root, this.cloud) : _flowers = true;
+  final bool _flowers;
+  String get _folder => _flowers ? 'flowers' : 'cards';
+  String get _extension => _flowers ? 'png' : 'jpg';
   final String owner;
   final Future<Directory> Function() root;
   final CardCloud cloud;
@@ -48,7 +52,7 @@ class Collection extends ChangeNotifier {
   bool _closed = false, _again = false, _pull = true;
   bool readError = false;
   late final Future<Directory> directory = root().then(
-    (d) => Directory('${d.path}/cards/$owner').create(recursive: true),
+    (d) => Directory('${d.path}/$_folder/$owner').create(recursive: true),
   );
   void _changed() {
     if (!_closed) notifyListeners();
@@ -69,7 +73,7 @@ class Collection extends ChangeNotifier {
           final data = jsonDecode(await f.readAsString());
           final card = Sighting(
             data['row'],
-            File('${dir.path}/${data["row"]["id"]}.jpg'),
+            File('${dir.path}/${data["row"]["id"]}.$_extension'),
             pending: data['pending'],
             titlePending: data['titlePending'] ?? false,
           );
@@ -88,6 +92,7 @@ class Collection extends ChangeNotifier {
   }
 
   Future<void> rename(String id, String value) async {
+    if (_flowers) throw StateError("Álbum sem títulos");
     final old = _items[id]!;
     final title = value.trim();
     if (title.isEmpty || title == old.title) return;
@@ -131,16 +136,37 @@ class Collection extends ChangeNotifier {
   }
 
   Future<void> add(File source, DateTime taken, Category category) async {
+    if (_flowers) throw StateError('Álbum sem categorias');
     final id = const Uuid().v4();
     final image = await source.copy('${(await directory).path}/$id.jpg');
-    final card = Sighting({
-      'id': id,
-      'user_id': owner,
-      'photo_path': '$owner/$id.jpg',
-      'captured_at': taken.toUtc().toIso8601String(),
+    await _insert(id, image, taken, {
       'category': category.key,
       'title': 'não identificado',
       'description': '',
+    });
+  }
+
+  Future<void> addFlower(Uint8List png) async {
+    if (!_flowers) throw StateError('Use o álbum de flores');
+    final id = const Uuid().v4();
+    final image = await File(
+      '${(await directory).path}/$id.png',
+    ).writeAsBytes(png, flush: true);
+    await _insert(id, image, DateTime.now(), {});
+  }
+
+  Future<void> _insert(
+    String id,
+    File image,
+    DateTime taken,
+    Map<String, dynamic> details,
+  ) async {
+    final card = Sighting({
+      'id': id,
+      'user_id': owner,
+      'photo_path': '$owner/$id.$_extension',
+      'captured_at': taken.toUtc().toIso8601String(),
+      ...details,
     }, image);
     try {
       await _record(card, true);
@@ -197,7 +223,7 @@ class Collection extends ChangeNotifier {
         try {
           final bytes = await cloud.download(path);
           final file = await File(
-            '${(await directory).path}/$id.jpg',
+            '${(await directory).path}/$id.$_extension',
           ).writeAsBytes(bytes, flush: true);
           await _record(Sighting(row, file), false);
         } on Exception {

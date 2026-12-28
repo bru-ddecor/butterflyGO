@@ -1,3 +1,4 @@
+import 'flowers.dart';
 import '../services/account.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -14,36 +15,40 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.createCollection,
+    required this.createFlowers,
     required this.profile,
     required this.onEdit,
   });
   final Profile profile;
   final VoidCallback onEdit;
-  final Collection Function() createCollection;
+  final Collection Function() createCollection, createFlowers;
   @override
   State<HomeScreen> createState() => _HomeState();
 }
 
 class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
   final sheet = GlobalKey<CollectionSheetState>();
-  late final Collection collection;
+  late final Collection collection, flowers;
   late final Timer timer;
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     collection = widget.createCollection();
+    flowers = widget.createFlowers();
+    unawaited(flowers.open());
     unawaited(collection.open());
-    timer = Timer.periodic(
-      const Duration(seconds: 30),
-      (_) => collection.sync(),
-    );
+    timer = Timer.periodic(const Duration(seconds: 30), (_) {
+      collection.sync();
+      flowers.sync();
+    });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(collection.sync(refresh: true));
+      unawaited(flowers.sync(refresh: true));
     }
   }
 
@@ -51,6 +56,7 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
   void dispose() {
     timer.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    flowers.dispose();
     collection.dispose();
     super.dispose();
   }
@@ -72,7 +78,27 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
       final buttonTop = height * .62;
       return Stack(
         children: [
-          ProfileHeader(profile: widget.profile, onEdit: widget.onEdit),
+          Padding(
+            padding: const EdgeInsets.only(right: 54),
+            child: ProfileHeader(
+              profile: widget.profile,
+              onEdit: widget.onEdit,
+            ),
+          ),
+          Positioned(
+            top: 16,
+            right: 22,
+            child: FlowerButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => FlowerAlbum(album: flowers),
+                  ),
+                );
+              },
+            ),
+          ),
           Positioned(
             top: 104,
             left: 24,

@@ -3,7 +3,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'collection.dart';
 
 class SupabaseCards implements CardCloud {
-  SupabaseCards(this.client, this.owner);
+  SupabaseCards(this.client, this.owner) : flowers = false;
+  SupabaseCards.flowers(this.client, this.owner) : flowers = true;
+  final bool flowers;
+  String get table => flowers ? 'flower_photos' : 'cards';
+  String get bucket => flowers ? 'flower-photos' : 'insect-photos';
   final SupabaseClient client;
   final String owner;
   void _check() {
@@ -16,19 +20,19 @@ class SupabaseCards implements CardCloud {
   Future<void> upload(Sighting card) async {
     _check();
     await client.storage
-        .from('insect-photos')
+        .from(bucket)
         .upload(
           card.path,
           card.image,
-          fileOptions: const FileOptions(
+          fileOptions: FileOptions(
             upsert: true,
-            contentType: 'image/jpeg',
+            contentType: flowers ? 'image/png' : 'image/jpeg',
           ),
         );
     _check();
     // Repetir uma sincronização interrompida não deve duplicar nem redefinir o título.
     await client
-        .from('cards')
+        .from(table)
         .upsert(card.row, onConflict: 'id', ignoreDuplicates: true);
   }
 
@@ -36,7 +40,7 @@ class SupabaseCards implements CardCloud {
   Future<void> updateTitle(Sighting card) async {
     _check();
     await client
-        .from('cards')
+        .from(table)
         .update({'title': card.title})
         .eq('user_id', owner)
         .eq('id', card.id)
@@ -49,9 +53,11 @@ class SupabaseCards implements CardCloud {
     for (var start = 0; ; start += 100) {
       _check();
       final page = await client
-          .from('cards')
+          .from(table)
           .select(
-            'id,user_id,photo_path,category,captured_at,title,description',
+            flowers
+                ? 'id,user_id,photo_path,captured_at'
+                : 'id,user_id,photo_path,category,captured_at,title,description',
           )
           .eq('user_id', owner)
           .order('captured_at')
@@ -65,6 +71,6 @@ class SupabaseCards implements CardCloud {
   @override
   Future<Uint8List> download(String path) {
     _check();
-    return client.storage.from('insect-photos').download(path);
+    return client.storage.from(bucket).download(path);
   }
 }

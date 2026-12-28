@@ -121,6 +121,8 @@ FakeAccount fake() {
 
 class FakeAccount implements Account {
   @override
+  Collection flowers(String id) => TestCollection();
+  @override
   Collection collection(String id) => TestCollection();
   final events = StreamController<String?>.broadcast();
   @override

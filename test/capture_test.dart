@@ -1,3 +1,4 @@
+import 'package:butterfly_go/screens/flowers.dart';
 import 'dart:io';
 import 'package:butterfly_go/screens/home.dart';
 import 'package:butterfly_go/screens/camera_screen.dart';
@@ -48,6 +49,16 @@ class TestCollection extends ChangeNotifier implements Collection {
   @override
   Future<void> rename(String id, String value) async {
     items.single.row['title'] = value;
+    notifyListeners();
+  }
+
+  @override
+  bool get readError => false;
+  @override
+  Future<void> addFlower(Uint8List png) async {
+    items.add(
+      Sighting({}, File('assets/images/floresta-splash.png'), pending: true),
+    );
     notifyListeners();
   }
 
@@ -120,6 +131,58 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('Buquê abre álbum, cancelar não adiciona e foto abre ampliada', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.padding = FakeViewPadding(top: 27);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: appTheme,
+        home: HomeScreen(
+          profile: const Profile('Bia'),
+          onEdit: () {},
+          createCollection: () => TestCollection(),
+          createFlowers: () => TestCollection(),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip(albumName));
+    await tester.pumpAndSettle();
+    expect(find.text(albumName), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('COLEÇÃO'), findsOneWidget);
+    var cancel = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        debugShowCheckedModeBanner: false,
+        theme: appTheme,
+        home: FlowerAlbum(
+          album: album,
+          pick: () async => cancel ? null : Uint8List(1),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Adicionar foto'));
+    await tester.pumpAndSettle();
+    expect(album.items, isEmpty);
+    cancel = false;
+    await tester.tap(find.text('Adicionar foto'));
+    await tester.pumpAndSettle();
+    expect(album.items, hasLength(1));
+    await tester.tap(find.byType(ClipRRect).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsNothing);
+  });
+
   testWidgets('Foto e título do card aparecem ao abrir a coleção', (
     tester,
   ) async {
@@ -140,6 +203,7 @@ void main() {
         theme: appTheme,
         home: HomeScreen(
           profile: const Profile('Bia'),
+          createFlowers: () => TestCollection(),
           createCollection: () => album,
           onEdit: () {},
         ),

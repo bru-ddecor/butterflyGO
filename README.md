@@ -48,3 +48,13 @@ Os testes usam sessões e respostas HTTP simuladas. No aparelho, verifique o ret
 4. Repita em modo avião. Reabra o app e confira a foto local e o símbolo de envio pendente. Reconecte e mantenha a home aberta. O app tenta novamente a cada 30 segundos. Verifique se o símbolo desaparece e se o card aparece uma única vez ao acessar a conta em outro aparelho. Evite desinstalar ou limpar os dados enquanto houver envios pendentes.
 
 As capturas em [docs/telas](docs/telas) usam uma câmera simulada com a foto da floresta durante os testes de interface.
+
+## Meu álbum de flores
+
+1. Toque no buquê ao lado da saudação e em **Adicionar foto**. Cancele a seleção e confira que o álbum continua vazio.
+2. Escolha uma foto da galeria. Toque na miniatura e use a pinça para ampliar. Volte à home e confira que a coleção de bichinhos permanece igual.
+3. Adicione uma foto offline, reabra o app na mesma conta e confira se a miniatura com a nuvem permanece. Reconecte e verifique se o símbolo desaparece. Em outro aparelho com a mesma conta, confira se a foto aparece uma vez.
+
+O app guarda uma cópia em PNG sem os metadados EXIF, com até 1600 pixels por lado. A data registrada é a da importação. A sincronização usa a tabela `flower_photos` e o bucket privado `flower-photos`, separados da coleção.
+
+Nas capturas do álbum, a [foto de demonstração](https://www.flickr.com/photos/vultilion/6056698931/) é creditada a danielbuechele conforme a distribuição do scikit-learn, sob [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). A miniatura mostra um recorte. A foto não acompanha o aplicativo.

@@ -89,4 +89,48 @@ void main() {
       restored.dispose();
     },
   );
+
+  test(
+    'Flores persistem offline em pasta própria e voltam da nuvem sem campos de card',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('flowers-');
+      addTearDown(() => dir.delete(recursive: true));
+      final cloud = Cloud();
+      final flowers = Collection.flowers('a', () async => dir, cloud);
+      await flowers.open();
+      await flowers.addFlower(Uint8List.fromList([1, 2, 3]));
+      await flowers.sync();
+      expect(flowers.items.single.pending, true);
+      flowers.dispose();
+      final cards = Collection('a', () async => dir, Cloud());
+      final other = Collection.flowers('b', () async => dir, Cloud());
+      await cards.open();
+      await other.open();
+      expect(cards.items, isEmpty);
+      expect(other.items, isEmpty);
+      final reopened = Collection.flowers('a', () async => dir, cloud);
+      await reopened.open();
+      final photo = reopened.items.single;
+      expect(
+        photo.row.keys,
+        unorderedEquals(['id', 'user_id', 'photo_path', 'captured_at']),
+      );
+      cloud.offline = false;
+      await reopened.sync();
+      await reopened.sync(refresh: true);
+      expect(photo.pending, false);
+      expect(cloud.files.keys, ['a/${photo.id}.png']);
+      expect(cloud.uploads, 1);
+      final restored = Collection.flowers(
+        'a',
+        () async => Directory('${dir.path}/new'),
+        cloud,
+      );
+      await restored.sync();
+      expect(await restored.items.single.image.readAsBytes(), [1, 2, 3]);
+      for (final album in [cards, other, reopened, restored]) {
+        album.dispose();
+      }
+    },
+  );
 }
