@@ -34,7 +34,14 @@ class SupabaseCards implements CardCloud {
     // Repetir uma sincronização interrompida não deve duplicar nem redefinir o título.
     await client
         .from(table)
-        .upsert(card.row, onConflict: 'id', ignoreDuplicates: true);
+        .upsert(card.row, onConflict: 'id', ignoreDuplicates: !flowers);
+    if (flowers && card.previousPaths.isNotEmpty) {
+      _check();
+      final old = card.previousPaths
+          .where((p) => p.startsWith('$owner/${card.id}') && p != card.path)
+          .toList();
+      if (old.isNotEmpty) await client.storage.from(bucket).remove(old);
+    }
   }
 
   @override

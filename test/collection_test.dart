@@ -19,6 +19,12 @@ class Cloud implements CardCloud {
     if (offline) throw const SocketException('offline');
     uploads++;
     files[card.path] = await card.image.readAsBytes();
+    if (card.previousPaths.isNotEmpty) {
+      cards[card.id] = Map.of(card.row);
+      for (final path in card.previousPaths) {
+        files.remove(path);
+      }
+    }
     cards.putIfAbsent(card.id, () => Map.of(card.row));
   }
 
@@ -132,7 +138,23 @@ void main() {
       await restored.sync();
       expect(await restored.items.single.image.readAsBytes(), original);
       expect(restored.items.single.ratio, closeTo(804 / 1748, 0.001));
-      for (final album in [cards, other, reopened, restored]) {
+      cloud.offline = true;
+      final crop = await File('assets/images/icone-camera.png').readAsBytes();
+      await reopened.replaceFlower(photo, crop);
+      await reopened.sync();
+      expect(reopened.items.single.id, photo.id);
+      expect(reopened.items.single.pending, true);
+      reopened.dispose();
+      final again = Collection.flowers('a', () async => dir, cloud);
+      await again.open();
+      expect(await again.items.single.image.readAsBytes(), crop);
+      cloud.offline = false;
+      await again.sync();
+      expect(cloud.cards.keys, [photo.id]);
+      expect(cloud.files.values.single, crop);
+      await restored.sync(refresh: true);
+      expect(await restored.items.single.image.readAsBytes(), crop);
+      for (final album in [cards, other, again, restored]) {
         album.dispose();
       }
     },

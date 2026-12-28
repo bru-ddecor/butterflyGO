@@ -57,7 +57,7 @@ As capturas em [docs/telas](docs/telas) usam uma câmera simulada com a foto da 
 
 O app preserva os bytes entregues pela galeria do aparelho, inclusive eventuais metadados EXIF de localização. O seletor do sistema pode converter formatos antes da entrega. O dispositivo precisa reconhecer a imagem e o bucket precisa aceitar seu tamanho e tipo para o envio.
 
-O mosaico mantém as proporções, sem espaçamento entre fotos. A altura das fileiras é limitada a dois terços da largura do mosaico. Só a última pode ficar incompleta. Para testar, misture fotos verticais, quadradas e panorâmicas. Abra uma foto, toque em **Recortar**, arraste os cantos ou mova a seleção. **Salvar cópia** cria um novo PNG e mantém o original. **Cancelar** deixa o álbum como estava.
+O mosaico mantém as proporções, sem espaçamento entre fotos. A altura das fileiras é limitada a dois terços da largura do mosaico. Só a última pode ficar incompleta. Para testar, misture fotos verticais, quadradas e panorâmicas. Abra uma foto, toque em **Recortar**, arraste os cantos ou mova a seleção. **Salvar** atualiza a mesma foto no álbum com o recorte em PNG. O arquivo da galeria do aparelho permanece intacto. **Cancelar** deixa o álbum como estava.
 
 A data registrada é a da importação. A sincronização usa a tabela `flower_photos` e o bucket privado `flower-photos`, separados da coleção.
 

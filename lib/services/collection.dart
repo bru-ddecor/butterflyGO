@@ -19,11 +19,13 @@ class Sighting {
     this.row,
     this.image, {
     this.ratio = 1,
+    this.previousPaths = const [],
     this.pending = false,
     this.titlePending = false,
   });
   final Map<String, dynamic> row;
   final double ratio;
+  List<String> previousPaths;
   final File image;
   bool pending, titlePending;
   String get editableTitle => title == 'não identificado' ? '' : title;
@@ -91,6 +93,43 @@ class Collection extends ChangeNotifier {
     super.dispose();
   }
 
+  String _filename(String id, String path) {
+    final name = path.split('/').last;
+    if (_flowers &&
+        name.startsWith('$id-') &&
+        name.endsWith('.png') &&
+        Uuid.isValidUUID(
+          fromString: name.substring(id.length + 1, name.length - 4),
+        )) {
+      return name;
+    }
+    return '$id.${_extension(path)}';
+  }
+
+  Future<void> replaceFlower(Sighting old, Uint8List bytes) async {
+    if (!_flowers || _items[old.id] != old) {
+      throw StateError('Foto indisponível');
+    }
+    final ratio = await _ratio(bytes);
+    final name = '${old.id}-${const Uuid().v4()}.png';
+    final file = await File(
+      '${(await directory).path}/$name',
+    ).writeAsBytes(bytes, flush: true);
+    final edited = Sighting(
+      {...old.row, 'photo_path': '$owner/$name'},
+      file,
+      ratio: ratio,
+      previousPaths: [...old.previousPaths, old.path],
+    );
+    try {
+      await _record(edited, true, replacing: old);
+    } catch (_) {
+      await file.delete();
+      rethrow;
+    }
+    unawaited(sync());
+  }
+
   Future<void> open() async {
     try {
       final dir = await directory;
@@ -98,8 +137,8 @@ class Collection extends ChangeNotifier {
         if (f is! File || !f.path.endsWith('.json')) continue;
         try {
           final data = jsonDecode(await f.readAsString());
-          final ext = _extension(data['row']['photo_path']);
-          final file = File('${dir.path}/${data["row"]["id"]}.$ext');
+          final name = _filename(data['row']['id'], data['row']['photo_path']);
+          final file = File('${dir.path}/$name');
           final card = Sighting(
             data['row'],
             file,
@@ -107,6 +146,7 @@ class Collection extends ChangeNotifier {
                 data['ratio'] ??
                 (_flowers ? await _ratio(await file.readAsBytes()) : 1.0),
             pending: data['pending'],
+            previousPaths: List<String>.from(data['previousPaths'] ?? []),
             titlePending: data['titlePending'] ?? false,
           );
           if (card.row['user_id'] == owner && await card.image.exists()) {
@@ -143,8 +183,12 @@ class Collection extends ChangeNotifier {
     Sighting card,
     bool pending, {
     bool acknowledged = false,
+    Sighting? replacing,
   }) {
     final write = _writes.then((_) async {
+      if (replacing != null && _items[card.id] != replacing) {
+        throw StateError("Foto alterada");
+      }
       if (acknowledged && _items[card.id] != card) return;
       final titlePending = !acknowledged && card.titlePending;
       final path = '${(await directory).path}/${card.id}.json';
@@ -153,16 +197,26 @@ class Collection extends ChangeNotifier {
         jsonEncode({
           'row': card.row,
           if (_flowers) 'ratio': card.ratio,
+          if (pending && card.previousPaths.isNotEmpty)
+            'previousPaths': card.previousPaths,
           'pending': pending,
           'titlePending': titlePending,
         }),
         flush: true,
       );
       await tmp.rename(path);
+      if (!pending) card.previousPaths = [];
       card.pending = pending;
       card.titlePending = titlePending;
       _items[card.id] = card;
       _changed();
+      if (replacing != null && replacing.image.path != card.image.path) {
+        try {
+          await replacing.image.delete();
+        } on FileSystemException {
+          /* A nova versão já foi gravada. */
+        }
+      }
     });
     _writes = write.catchError((Object _) {});
     return write;
@@ -258,7 +312,9 @@ class Collection extends ChangeNotifier {
         if (_closed) return;
         final id = row['id'] as String;
         final path = row['photo_path'] as String;
-        if (_items.containsKey(id) ||
+        final prior = _items[id];
+        if ((prior != null &&
+                (!_flowers || prior.pending || prior.path == path)) ||
             row['user_id'] != owner ||
             !path.startsWith('$owner/') ||
             !Uuid.isValidUUID(fromString: id)) {
@@ -268,9 +324,13 @@ class Collection extends ChangeNotifier {
           final bytes = await cloud.download(path);
           final ratio = await _ratio(bytes);
           final file = await File(
-            '${(await directory).path}/$id.${_extension(path)}',
+            '${(await directory).path}/${_filename(id, path)}',
           ).writeAsBytes(bytes, flush: true);
-          await _record(Sighting(row, file, ratio: ratio), false);
+          await _record(
+            Sighting(row, file, ratio: ratio),
+            false,
+            replacing: prior,
+          );
         } on Exception {
           _pull = true;
         }

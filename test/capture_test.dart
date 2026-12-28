@@ -180,7 +180,7 @@ void main() {
     expect(find.byType(InteractiveViewer), findsOneWidget);
     await tester.tap(find.byTooltip('Recortar'));
     await tester.pumpAndSettle();
-    expect(find.text('Salvar cópia'), findsOneWidget);
+    expect(find.text('Salvar'), findsOneWidget);
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
     expect(album.items, hasLength(1));

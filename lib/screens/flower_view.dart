@@ -63,13 +63,13 @@ class _FlowerViewState extends State<FlowerView> {
     try {
       final bytes = await cropPhoto(widget.photo.image, area);
       if (!mounted) return;
-      await widget.album.addFlower(bytes);
+      await widget.album.replaceFlower(widget.photo, bytes);
       if (mounted) Navigator.pop(context);
     } catch (_) {
       if (mounted) {
         setState(() {
           busy = false;
-          error = 'Não foi possível salvar a cópia.';
+          error = 'Não foi possível salvar o recorte.';
         });
       }
     }
@@ -102,7 +102,7 @@ class _FlowerViewState extends State<FlowerView> {
               if (editing)
                 FilledButton(
                   onPressed: busy ? null : save,
-                  child: Text(busy ? 'Salvando…' : 'Salvar cópia'),
+                  child: Text(busy ? 'Salvando…' : 'Salvar'),
                 )
               else
                 IconButton(
