@@ -65,7 +65,7 @@ Nas capturas do álbum, a [foto de demonstração](https://www.flickr.com/photos
 
 ## Versículo da home (RF014 e RNF012)
 
-A integração é exclusiva da NVI em português (YouVersion, ID 129) para uso não comercial. Antes de ativar, confira na Biblica Fast-track Bible License v2 se o uso da função intermediária, os links, os créditos e a posição do aviso integral atendem ao contrato aceito. O aviso é fornecido pela API e aparece no botão de informações. O cadastro da chave e a publicação são manuais.
+O Butterfly GO! usa a NVI em português (YouVersion, ID 129) para uso gratuito e não comercial. A função autenticada entrega um versículo integral de cada vez. O cartão exibe o copyright recebido junto das atribuições com links para a Biblica e para a passagem na YouVersion. Em telas pequenas, role o conteúdo do cartão se necessário. As capturas [compacta](docs/telas/versiculo-compacto.png) e [padrão](docs/telas/versiculo-demo.png) usam dados fictícios.
 
 1. No Supabase do projeto, abra **Edge Functions → Secrets**. Cadastre `YOUVERSION_APP_KEY` com a App Key da YouVersion. Nunca coloque o valor no Dart, .env do Flutter, GitHub Actions, logs ou APK.
 2. Abra **Edge Functions → Deploy a new function → Via Editor**. Crie `verse` e substitua o conteúdo de `index.ts` pelo [arquivo da função](supabase/functions/verse/index.ts). A função usa as variáveis nativas SUPABASE_URL e SUPABASE_ANON_KEY e valida a sessão com o Supabase Auth antes de consultar a YouVersion. Não requer service_role.
@@ -73,6 +73,11 @@ A integração é exclusiva da NVI em português (YouVersion, ID 129) para uso n
 4. No GitHub, em **Settings → Secrets and variables → Actions → Variables**, mantenha somente a configuração pública do aplicativo, `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`. Remova qualquer variável anterior da YouVersion. Se a App Key já entrou em um APK, revogue-a e gere outra.
 5. Após a aprovação, faça login no APK integrado. Confira texto e referência com a edição 129, os dois links e o aviso de direitos autorais. Reabra a home e confira a mudança de referência. Sem rede, use a opção de tentar novamente após reconectar.
 
-O Flutter usa VerseProvider. O adaptador NviProvider consulta a função com a sessão do usuário. A função sorteia entre referências selecionadas e só devolve passagens inteiras. Apenas o código da última referência fica nas preferências. Não há cache de texto ou leitura bíblica offline. As respostas da função usam Cache-Control no-store. Não habilite logs de corpos de requisição, cabeçalhos ou respostas.
+O cartão recebe um `VerseProvider` injetado pela home. Ao pausar o app, o cartão descarta a passagem e ignora respostas em trânsito. Ao retomar, solicita outra passagem. O adaptador NviProvider consulta a função com a sessão do usuário. A função sorteia entre referências selecionadas e só devolve passagens inteiras. Apenas o código da última referência fica nas preferências. Não há cache de texto ou leitura bíblica offline. As respostas da função usam Cache-Control no-store. Não habilite logs de corpos de requisição, cabeçalhos ou respostas.
 
 Testes sem credenciais reais com `flutter test` e `node --test supabase/tests/verse.test.mjs` (Node 24). As simulações não confirmam o acesso real, formato de resposta ou cumprimento da licença.
+
+
+### Interrupção do acesso
+
+Em caso de término da licença, remova `YOUVERSION_APP_KEY` de **Edge Functions → Secrets** e desative a função `verse`. Revogue a chave no portal. A função sem chave recusa novas consultas. Uma passagem já exibida sai da interface ao pausar o app ou sair da home. Não há remoção instantânea em aparelhos já abertos. Verifique também a remoção de eventuais cópias externas. A decisão de usar o intermediário é do projeto e não constitui confirmação contratual da Biblica.

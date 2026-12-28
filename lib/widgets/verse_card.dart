@@ -4,24 +4,50 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 class VerseCard extends StatefulWidget {
-  const VerseCard({super.key, this.provider});
-  final VerseProvider? provider;
+  const VerseCard({super.key, required this.provider});
+  final VerseProvider provider;
   @override
   State<VerseCard> createState() => _VerseCardState();
 }
 
-class _VerseCardState extends State<VerseCard> {
+class _VerseCardState extends State<VerseCard> with WidgetsBindingObserver {
+  int generation = 0;
+  bool paused = false;
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      generation++;
+      paused = true;
+      setState(() {
+        verse = null;
+        loading = true;
+      });
+    } else if (state == AppLifecycleState.resumed && paused) {
+      paused = false;
+      load();
+    }
+  }
+
   Verse? verse;
   bool loading = true;
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     load();
   }
 
   Future<void> load() async {
-    final result = await (widget.provider ?? NviProvider.home).next();
-    if (mounted) {
+    final request = ++generation;
+    final result = await widget.provider.next();
+    if (mounted && request == generation) {
       setState(() {
         verse = result;
         loading = false;
@@ -40,57 +66,65 @@ class _VerseCardState extends State<VerseCard> {
     }
   }
 
-  Widget content(Verse v) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(
-        v.text,
-        textAlign: TextAlign.center,
-        style: verseStyle.copyWith(fontSize: v.text.length > 90 ? 24 : 30),
-      ),
-      const SizedBox(height: 14),
-      Text(
-        '${v.reference} · ${v.translation}',
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          fontSize: 15,
-          color: forest,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          TextButton(
-            onPressed: () => open(v.publisherUrl),
-            child: Text(v.publisher),
-          ),
-          const Text('·'),
-          TextButton(
-            onPressed: () => open(v.link),
-            child: Text('${v.platform} ↗'),
-          ),
-          IconButton(
-            tooltip: 'Direitos autorais',
-            icon: const Icon(Icons.info_outline, size: 18, color: forest),
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (dialog) => AlertDialog(
-                title: Text(v.edition),
-                content: SingleChildScrollView(child: Text(v.copyright)),
-                actions: [
+  Widget content(Verse v) => LayoutBuilder(
+    builder: (context, box) {
+      final compact = box.maxHeight < 315 || v.text.length > 95;
+      return Center(
+        child: SingleChildScrollView(
+          primary: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                v.text,
+                textAlign: TextAlign.center,
+                style: verseStyle.copyWith(
+                  fontSize: v.text.length > 140
+                      ? 19
+                      : compact
+                      ? 22
+                      : 28,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                '${v.reference} · ${v.translation}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: forest,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
                   TextButton(
-                    onPressed: () => Navigator.pop(dialog),
-                    child: const Text('Fechar'),
+                    onPressed: () => open(v.publisherUrl),
+                    child: Text(v.publisher),
+                  ),
+                  const Text('·'),
+                  TextButton(
+                    onPressed: () => open(v.link),
+                    child: Text('${v.platform} ↗'),
                   ),
                 ],
               ),
-            ),
+              Text(
+                v.copyright,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.3,
+                  color: forest,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ],
+        ),
+      );
+    },
   );
   @override
   Widget build(BuildContext context) => Container(
@@ -113,32 +147,21 @@ class _VerseCardState extends State<VerseCard> {
     child: CustomPaint(
       painter: const _Foliage(),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 26),
-        child: Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: SizedBox(
-              width: 282,
-              child: verse != null
-                  ? content(verse!)
-                  : Center(
-                      child: loading
-                          ? const Text(
-                              'Carregando versículo…',
-                              style: greetingStyle,
-                            )
-                          : TextButton.icon(
-                              onPressed: () {
-                                setState(() => loading = true);
-                                load();
-                              },
-                              icon: const Icon(Icons.refresh),
-                              label: const Text('Tentar carregar o versículo'),
-                            ),
-                    ),
-            ),
-          ),
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 30),
+        child: verse != null
+            ? content(verse!)
+            : Center(
+                child: loading
+                    ? const Text('Carregando versículo…', style: greetingStyle)
+                    : TextButton.icon(
+                        onPressed: () {
+                          setState(() => loading = true);
+                          load();
+                        },
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Tentar carregar o versículo'),
+                      ),
+              ),
       ),
     ),
   );

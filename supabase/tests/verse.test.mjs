@@ -42,3 +42,28 @@ test('Apenas NVI 129, sem alterar texto, repetir referência ou retornar chave',
   assert.notEqual(data.id,'GEN.1.1');
   assert.ok(!JSON.stringify(data).includes('mock'));
 });
+
+test('Remover o segredo interrompe as consultas sem redistribuir conteúdo', async t => {
+  const get = Deno.env.get;
+  t.mock.method(Deno.env, 'get', key => key === 'YOUVERSION_APP_KEY' ? undefined : get(key));
+  let requests = 0;
+  globalThis.fetch = async () => {
+    requests++;
+    return Response.json({id:'user'});
+  };
+  const response = await call();
+  assert.equal(response.status, 503);
+  assert.equal(requests, 1);
+  assert.deepEqual(await response.json(), {});
+});
+
+test('Falha fechada quando faltam direitos autorais ou a edição não confere', async () => {
+  for (const change of [{ copyright: '' }, { id: 111 }, { language_tag: 'es' }]) {
+    globalThis.fetch = async url => url.endsWith('/user')
+      ? Response.json({ id: 'user' })
+      : Response.json({id:129,language_tag:'pt-BR',abbreviation:'NVI',copyright:'Aviso',...change});
+    const response = await call();
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), {});
+  }
+});

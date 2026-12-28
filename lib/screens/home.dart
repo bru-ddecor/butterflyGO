@@ -1,3 +1,4 @@
+import '../services/verses.dart';
 import 'flowers.dart';
 import '../services/account.dart';
 import 'dart:async';
@@ -16,9 +17,11 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.createCollection,
     required this.createFlowers,
+    this.verseProvider,
     required this.profile,
     required this.onEdit,
   });
+  final VerseProvider? verseProvider;
   final Profile profile;
   final VoidCallback onEdit;
   final Collection Function() createCollection, createFlowers;
@@ -104,7 +107,9 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
             left: 24,
             right: 24,
             bottom: height - buttonTop + 28,
-            child: const VerseCard(),
+            child: VerseCard(
+              provider: widget.verseProvider ?? NviProvider.home,
+            ),
           ),
           Positioned(
             top: buttonTop,

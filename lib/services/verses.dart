@@ -11,7 +11,6 @@ typedef Verse = ({
   String publisher,
   String platform,
   String translation,
-  String edition,
 });
 
 abstract interface class VerseProvider {
@@ -56,7 +55,6 @@ class NviProvider implements VerseProvider {
         publisher: '© Biblica',
         platform: 'YouVersion',
         translation: 'NVI',
-        edition: 'Nova Versão Internacional',
         text: text,
         reference: reference,
         copyright: copyright,

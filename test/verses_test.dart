@@ -62,8 +62,44 @@ void main() {
     expect(find.text('Gênesis 1:1 · NVI'), findsOneWidget);
     expect(find.text('© Biblica'), findsOneWidget);
     expect(find.text('YouVersion ↗'), findsOneWidget);
-    await tester.tap(find.byTooltip('Direitos autorais'));
-    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('Aviso de teste'), findsOneWidget);
   });
+
+  testWidgets(
+    'Créditos longos permanecem acessíveis em tela pequena e saem ao pausar',
+    (tester) async {
+      final notice = 'Crédito de teste. ' * 18;
+      final provider = NviProvider(
+        (_) async => {
+          ...sample,
+          'copyright': notice,
+          'text': 'Texto fictício. ' * 10,
+        },
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 310,
+              height: 260,
+              child: VerseCard(provider: provider),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(notice));
+      await tester.pumpAndSettle();
+      expect(find.text(notice).hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      // O Flutter só volta a desenhar quadros ao sair da pausa.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(find.text(notice), findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+    },
+  );
 }
