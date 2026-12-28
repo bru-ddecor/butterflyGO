@@ -7,26 +7,25 @@ class CollectionSheet extends StatefulWidget {
     super.key,
     required this.openHeight,
     this.closedHeight = 74,
-    this.initialOpen = false,
   });
   final double openHeight, closedHeight;
-  final bool initialOpen;
+
   @override
   State<CollectionSheet> createState() => _CollectionSheetState();
 }
 
 class _CollectionSheetState extends State<CollectionSheet> {
-  late bool open = widget.initialOpen;
+  bool open = false;
   double drag = 0;
   @override
   Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 220),
-    curve: Curves.easeOut,
+    duration: const Duration(milliseconds: 350),
+    curve: Curves.easeInOutCubic,
     height: open ? widget.openHeight : widget.closedHeight,
     decoration: const BoxDecoration(
       color: forest,
       boxShadow: softShadow,
-      borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+      borderRadius: BorderRadius.vertical(top: Radius.elliptical(52, 36)),
     ),
     child: Stack(
       children: [
@@ -53,8 +52,8 @@ class _CollectionSheetState extends State<CollectionSheet> {
                   Positioned(
                     top: 13,
                     child: Container(
-                      width: 84,
-                      height: 7,
+                      width: 55,
+                      height: 5,
                       decoration: BoxDecoration(
                         color: const Color(0xffd9d9d9),
                         borderRadius: BorderRadius.circular(4),

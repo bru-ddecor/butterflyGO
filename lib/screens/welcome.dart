@@ -18,7 +18,12 @@ class _SplashScreenState extends State<SplashScreen> {
     timer = Timer(const Duration(seconds: 2), () {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const SignUpScreen()),
+        PageRouteBuilder<void>(
+          pageBuilder: (_, animation, secondary) => const SignUpScreen(),
+          transitionDuration: const Duration(milliseconds: 500),
+          transitionsBuilder: (_, animation, secondary, child) =>
+              FadeTransition(opacity: animation, child: child),
+        ),
       );
     });
   }
@@ -51,12 +56,20 @@ class _Welcome extends StatelessWidget {
         width: 402,
         height: signUp ? height * 463 / 874 : 155,
         decoration: BoxDecoration(
-          color: leaf.withValues(alpha: 0.7),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xaf93ab70), Color(0xee435036)],
+          ),
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(78),
+            topRight: Radius.circular(32),
+          ),
           image: signUp
               ? const DecorationImage(
                   image: AssetImage('assets/images/textura.png'),
                   repeat: ImageRepeat.repeat,
+                  opacity: 0.38,
                 )
               : null,
         ),
@@ -100,7 +113,7 @@ class _Welcome extends StatelessWidget {
                         height: 43,
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(22),
                           boxShadow: softShadow,
                         ),
                         child: Row(
@@ -114,7 +127,7 @@ class _Welcome extends StatelessWidget {
                             Text(
                               'Google',
                               style: label.copyWith(
-                                color: leaf,
+                                color: forest,
                                 fontSize: 15,
                                 letterSpacing: 0.1,
                                 fontWeight: FontWeight.w700,

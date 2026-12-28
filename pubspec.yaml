@@ -19,12 +19,12 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
-    - assets/fonts/Nunito-OFL.txt
+    - assets/fonts/DMSans-OFL.txt
     - assets/fonts/Fraunces-OFL.txt
   fonts:
-    - family: Nunito
+    - family: DMSans
       fonts:
-        - asset: assets/fonts/Nunito.ttf
+        - asset: assets/fonts/DMSans.ttf
     - family: Fraunces
       fonts:
         - asset: assets/fonts/Fraunces.ttf

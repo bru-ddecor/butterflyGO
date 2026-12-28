@@ -9,7 +9,7 @@ void main() {
     final icons = FontLoader("MaterialIcons")
       ..addFont(rootBundle.load("fonts/MaterialIcons-Regular.otf"));
     await icons.load();
-    for (final family in ["Nunito", "Fraunces"]) {
+    for (final family in ["DMSans", "Fraunces"]) {
       final loader = FontLoader(family)
         ..addFont(
           rootBundle.load("assets/fonts/${family.replaceAll(" ", "")}.ttf"),
@@ -26,6 +26,8 @@ void main() {
       17: 'Boa tarde',
       18: 'Boa noite',
     }.entries) {
+      expect(greeting(entry.key), '${entry.value}!');
+      expect(greeting(entry.key, '   '), '${entry.value}!');
       expect(greeting(entry.key, 'Bia'), '${entry.value}, Bia!');
     }
   });
@@ -44,10 +46,12 @@ void main() {
       final invite = find.text(
         'Nenhum bichinho por aqui ainda. Tire sua primeira foto e comece sua coleção.',
       );
-      expect(invite, findsOneWidget);
-      await tester.tap(find.text('COLEÇÃO'));
-      await tester.pumpAndSettle();
       expect(invite, findsNothing);
+      expect(find.bySemanticsLabel('Menu'), findsNothing);
+      expect(
+        find.textContaining(RegExp(r'^(Bom dia|Boa tarde|Boa noite)!$')),
+        findsOneWidget,
+      );
       await tester.tap(find.text('COLEÇÃO'));
       await tester.pumpAndSettle();
       expect(invite, findsOneWidget);

@@ -1,18 +1,20 @@
-import '../widgets/profile_placeholder.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/frame.dart';
 import '../widgets/collection_sheet.dart';
+import '../widgets/profile_placeholder.dart';
 
-const exampleName = 'Ana';
-String greeting(int hour, String name) {
+import '../widgets/verse_card.dart';
+
+String greeting(int hour, [String? displayName]) {
   final period = hour < 5 || hour >= 18
       ? 'Boa noite'
       : hour < 12
       ? 'Bom dia'
       : 'Boa tarde';
-  return '$period, $name!';
+  final name = displayName?.trim();
+  return name == null || name.isEmpty ? '$period!' : '$period, $name!';
 }
 
 class HomeScreen extends StatelessWidget {
@@ -20,49 +22,16 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Frame(
     builder: (height) {
-      final buttonTop = (height - 80) * 410 / 767 + 80;
+      final buttonTop = height * .62;
       return Stack(
         children: [
           const _Header(),
           Positioned(
-            top: 80 + (buttonTop - 80 - 257) * 95 / 153,
-            left: 81,
-            child: Container(
-              width: 239,
-              height: 257,
-              alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.only(left: 48, right: 20),
-              decoration: BoxDecoration(
-                color: sky,
-                boxShadow: softShadow,
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: const FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '“O Senhor é\nmeu Pastor, e\nnada me\nfaltará”',
-                      style: verseStyle,
-                    ),
-                    SizedBox(height: 20),
-                    Text(
-                      'Salmos 23:1',
-                      style: TextStyle(
-                        fontFamily: 'Nunito',
-                        color: Colors.black,
-                        fontSize: 15,
-                        height: 1.2,
-                        letterSpacing: 0.45,
-                        fontVariations: [FontVariation('wght', 700)],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            top: 104,
+            left: 24,
+            right: 24,
+            bottom: height - buttonTop + 28,
+            child: const VerseCard(),
           ),
           Positioned(
             top: buttonTop,
@@ -78,10 +47,7 @@ class HomeScreen extends StatelessWidget {
             bottom: 0,
             left: 0,
             right: 0,
-            child: CollectionSheet(
-              initialOpen: true,
-              openHeight: height - buttonTop - 91,
-            ),
+            child: CollectionSheet(openHeight: height - buttonTop - 91),
           ),
         ],
       );
@@ -102,7 +68,7 @@ class CameraScreen extends StatelessWidget {
           child: IconButton(
             tooltip: 'Fechar',
             onPressed: () => Navigator.pop(context),
-            icon: Image.asset('assets/images/fechar.png', width: 28),
+            icon: const Icon(Icons.close_rounded, size: 32, color: forest),
           ),
         ),
         Positioned(
@@ -113,7 +79,8 @@ class CameraScreen extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xffcfdac3),
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(40),
+              boxShadow: softShadow,
             ),
             alignment: Alignment.center,
             child: Image.asset(
@@ -155,7 +122,7 @@ class _CameraButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: forest,
           boxShadow: softShadow,
-          borderRadius: BorderRadius.circular(25),
+          borderRadius: BorderRadius.circular(33),
         ),
         child: Image.asset('assets/images/icone-camera.png', width: 65),
       ),
@@ -188,30 +155,21 @@ class _HeaderState extends State<_Header> {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => SizedBox(
     height: 80,
-    color: sky,
+
     child: Stack(
       children: [
         const Positioned(left: 22, top: 9, child: ProfilePlaceholder()),
         Positioned(
           left: 99,
-          right: 72,
+          right: 24,
           top: 29,
           child: Text(
-            greeting(hour, exampleName),
+            greeting(hour),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: greetingStyle,
-          ),
-        ),
-        Positioned(
-          left: 332,
-          top: 30,
-          child: Image.asset(
-            'assets/images/icone-menu.png',
-            width: 44,
-            semanticLabel: 'Menu',
           ),
         ),
       ],

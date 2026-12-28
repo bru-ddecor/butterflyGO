@@ -12,7 +12,7 @@ class EmptyCollection extends StatelessWidget {
           'Nenhum bichinho por aqui ainda. Tire sua primeira foto e comece sua coleção.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Nunito',
+            fontFamily: 'DMSans',
             fontSize: 17,
             fontVariations: [FontVariation('wght', 550)],
             height: 1.45,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 // O quadro de 402 × 874 do Figma reserva 27 pontos para a barra do sistema.
 class Frame extends StatelessWidget {
@@ -10,8 +11,23 @@ class Frame extends StatelessWidget {
     body: Stack(
       fit: StackFit.expand,
       children: [
-        if (photo)
-          Image.asset('assets/images/floresta-splash.png', fit: BoxFit.cover),
+        Image.asset('assets/images/floresta-splash.png', fit: BoxFit.cover),
+        if (!photo)
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  sky,
+                  Color(0xefd1eff9),
+                  Color(0xf193ab70),
+                  Color(0xde93ab70),
+                ],
+                stops: [0, .10, .58, 1],
+              ),
+            ),
+          ),
         SafeArea(
           top: !photo,
           child: LayoutBuilder(
