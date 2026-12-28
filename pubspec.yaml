@@ -7,10 +7,16 @@ environment:
   sdk: ^3.8.1
 
 dependencies:
+  camera: ^0.11.2+1
+  # CameraX 1.4 mantém suporte ao Android 5 (API 21).
+  camera_android_camerax: 0.6.19+1
   flutter:
     sdk: flutter
   image_picker: ^1.2.1
+  path_provider: ^2.1.5
+  shared_preferences: ^2.5.3
   supabase_flutter: ^2.15.4
+  uuid: ^4.7.0
 
 dev_dependencies:
   flutter_test:

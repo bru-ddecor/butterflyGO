@@ -1,0 +1,219 @@
+import 'dart:io';
+import 'package:butterfly_go/screens/home.dart';
+import 'package:butterfly_go/screens/camera_screen.dart';
+import 'package:butterfly_go/services/account.dart';
+import 'package:butterfly_go/services/collection.dart';
+import 'package:butterfly_go/services/capture.dart';
+import 'package:butterfly_go/theme/app_theme.dart';
+import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class TestLens implements Lens {
+  TestLens(this.dir);
+  final Directory dir;
+  bool denied = false, active = false;
+  int count = 0;
+  @override
+  Future<void> open() async {
+    if (denied) throw CameraException('CameraAccessDenied', '');
+    active = true;
+  }
+
+  @override
+  Future<void> close() async {
+    active = false;
+  }
+
+  @override
+  Widget preview() =>
+      Image.asset('assets/images/floresta-splash.png', fit: BoxFit.cover);
+  @override
+  Future<File> shoot() async {
+    if (!active) throw StateError('Câmera inativa');
+    return File(
+      'assets/images/floresta-splash.png',
+    ).copySync('${dir.path}/${++count}.png');
+  }
+}
+
+class TestCollection extends ChangeNotifier implements Collection {
+  @override
+  final List<Sighting> items = [];
+  @override
+  Future<void> open() async {}
+  @override
+  Future<void> sync({bool refresh = false}) async {}
+  int calls = 0;
+  Category? category;
+  String? saved;
+  @override
+  Future<void> add(File source, DateTime taken, Category category) async {
+    calls++;
+    saved = source.path;
+    this.category = category;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    for (final name in ['MaterialIcons', 'DMSans', 'Fraunces']) {
+      final loader = FontLoader(name)
+        ..addFont(
+          rootBundle.load(
+            name == 'MaterialIcons'
+                ? 'fonts/MaterialIcons-Regular.otf'
+                : 'assets/fonts/$name.ttf',
+          ),
+        );
+      await loader.load();
+    }
+  });
+  late Directory dir;
+  late TestLens lens;
+  late TestCollection album;
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('capture-');
+    lens = TestLens(dir);
+    album = TestCollection();
+  });
+  tearDown(() => dir.deleteSync(recursive: true));
+  Future<void> open(WidgetTester tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.padding = FakeViewPadding(top: 27);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: appTheme,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => CameraScreen(
+                  profile: const Profile('Bia'),
+                  collection: album,
+                  lens: lens,
+                ),
+              ),
+            ),
+            child: const Text('Abrir'),
+          ),
+        ),
+      ),
+    );
+    expect(lens.active, false);
+    await tester.tap(find.text('Abrir'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Foto e título do card aparecem ao abrir a coleção', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.padding = FakeViewPadding(top: 27);
+    addTearDown(tester.view.reset);
+    album.items.add(
+      Sighting(
+        {'title': 'não identificado', 'description': ''},
+        File('assets/images/floresta-splash.png'),
+        pending: true,
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: appTheme,
+        home: HomeScreen(
+          profile: const Profile('Bia'),
+          createCollection: () => album,
+          onEdit: () {},
+        ),
+      ),
+    );
+    await tester.tap(find.text('COLEÇÃO'));
+    await tester.pumpAndSettle();
+    expect(find.text('não identificado'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Sincronização pendente')),
+      findsOneWidget,
+    );
+  });
+  testWidgets('Permissão negada, nova tentativa e cancelamento', (
+    tester,
+  ) async {
+    lens.denied = true;
+    await open(tester);
+    expect(find.textContaining('Permita o acesso'), findsOneWidget);
+    lens.denied = false;
+    await tester.tap(find.text('Tentar novamente'));
+    await tester.pumpAndSettle();
+    expect(lens.active, true);
+    await tester.tap(find.bySemanticsLabel('Fotografar'));
+    await tester.pumpAndSettle();
+    expect(lens.count, 1);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    expect(lens.active, false);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(lens.active, true);
+    await tester.tap(find.byTooltip('Fechar'));
+    await tester.pumpAndSettle();
+    expect(lens.active, false);
+    expect(album.calls, 0);
+    await verifyCleanup(tester, dir);
+  });
+  testWidgets('Rajada, escolha, categoria obrigatória e confirmação única', (
+    tester,
+  ) async {
+    await open(tester);
+    final finger = await tester.startGesture(
+      tester.getCenter(find.bySemanticsLabel('Fotografar')),
+    );
+    await tester.pump(const Duration(milliseconds: 720));
+    await finger.up();
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pumpAndSettle();
+    expect(lens.count, greaterThan(1));
+    final total = lens.count;
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(lens.count, total);
+    await tester.tap(find.bySemanticsLabel('Foto 1'));
+    await tester.pumpAndSettle();
+    expect(lens.active, false);
+    expect(album.calls, 0);
+    await tester.tap(find.text('Usar esta foto'));
+    await tester.pumpAndSettle();
+    final add = find.text('Adicionar à coleção');
+    await tester.tap(add);
+    expect(album.calls, 0);
+    await tester.tap(find.text('Borboletas'));
+    await tester.pumpAndSettle();
+    expect(album.calls, 0);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(album.category, Category.butterfly);
+    expect(album.saved, endsWith('/1.png'));
+    expect(album.calls, 1);
+    expect(find.text('Abrir'), findsOneWidget);
+    await verifyCleanup(tester, dir);
+  });
+}
+
+Future<void> verifyCleanup(WidgetTester tester, Directory dir) async {
+  await tester.runAsync(() async {
+    for (var i = 0; i < 20 && dir.listSync().isNotEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(dir.listSync(), isEmpty);
+  });
+}

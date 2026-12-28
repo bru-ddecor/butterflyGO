@@ -4,31 +4,75 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/frame.dart';
 import '../widgets/collection_sheet.dart';
-import '../widgets/profile_placeholder.dart';
+import '../widgets/header.dart';
+import 'camera_screen.dart';
+import '../services/collection.dart';
 
 import '../widgets/verse_card.dart';
 
-String greeting(int hour, [String? displayName]) {
-  final period = hour < 5 || hour >= 18
-      ? 'Boa noite'
-      : hour < 12
-      ? 'Bom dia'
-      : 'Boa tarde';
-  final name = displayName?.trim();
-  return name == null || name.isEmpty ? '$period!' : '$period, $name!';
-}
-
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.profile, required this.onEdit});
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({
+    super.key,
+    required this.createCollection,
+    required this.profile,
+    required this.onEdit,
+  });
   final Profile profile;
   final VoidCallback onEdit;
+  final Collection Function() createCollection;
+  @override
+  State<HomeScreen> createState() => _HomeState();
+}
+
+class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
+  final sheet = GlobalKey<CollectionSheetState>();
+  late final Collection collection;
+  late final Timer timer;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    collection = widget.createCollection();
+    unawaited(collection.open());
+    timer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => collection.sync(),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(collection.sync(refresh: true));
+    }
+  }
+
+  @override
+  void dispose() {
+    timer.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    collection.dispose();
+    super.dispose();
+  }
+
+  Future<void> openCamera() async {
+    final added = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            CameraScreen(profile: widget.profile, collection: collection),
+      ),
+    );
+    if (mounted && added == true) sheet.currentState?.expand();
+  }
+
   @override
   Widget build(BuildContext context) => Frame(
     builder: (height) {
       final buttonTop = height * .62;
       return Stack(
         children: [
-          _Header(profile: profile, onEdit: onEdit),
+          ProfileHeader(profile: widget.profile, onEdit: widget.onEdit),
           Positioned(
             top: 104,
             left: 24,
@@ -39,75 +83,21 @@ class HomeScreen extends StatelessWidget {
           Positioned(
             top: buttonTop,
             left: 19,
-            child: _CameraButton(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => CameraScreen(profile: profile),
-                ),
-              ),
-            ),
+            child: _CameraButton(onTap: openCamera),
           ),
           Positioned(
             bottom: 0,
             left: 0,
             right: 0,
-            child: CollectionSheet(openHeight: height - buttonTop - 91),
+            child: CollectionSheet(
+              key: sheet,
+              collection: collection,
+              openHeight: height - buttonTop - 91,
+            ),
           ),
         ],
       );
     },
-  );
-}
-
-class CameraScreen extends StatelessWidget {
-  const CameraScreen({super.key, required this.profile});
-  final Profile profile;
-  @override
-  Widget build(BuildContext context) => Frame(
-    builder: (height) => Stack(
-      children: [
-        _Header(profile: profile),
-        Positioned(
-          top: 99,
-          right: 16,
-          child: IconButton(
-            tooltip: 'Fechar',
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.close_rounded, size: 32, color: forest),
-          ),
-        ),
-        Positioned(
-          top: 148,
-          left: 19,
-          width: 362,
-          bottom: 176,
-          child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xffcfdac3),
-              borderRadius: BorderRadius.circular(40),
-              boxShadow: softShadow,
-            ),
-            alignment: Alignment.center,
-            child: Image.asset(
-              'assets/images/visor.png',
-              width: 82,
-              semanticLabel: 'Espaço reservado para o visor',
-            ),
-          ),
-        ),
-        const Positioned(bottom: 95, left: 19, child: _CameraButton()),
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: CollectionSheet(
-            openHeight: height * 266 / 847,
-            closedHeight: 65,
-          ),
-        ),
-      ],
-    ),
   );
 }
 
@@ -132,66 +122,6 @@ class _CameraButton extends StatelessWidget {
         ),
         child: Image.asset('assets/images/icone-camera.png', width: 65),
       ),
-    ),
-  );
-}
-
-class _Header extends StatefulWidget {
-  const _Header({required this.profile, this.onEdit});
-  final Profile profile;
-  final VoidCallback? onEdit;
-  @override
-  State<_Header> createState() => _HeaderState();
-}
-
-class _HeaderState extends State<_Header> {
-  int hour = DateTime.now().hour;
-  late final Timer timer;
-  @override
-  void initState() {
-    super.initState();
-    timer = Timer.periodic(const Duration(minutes: 1), (_) {
-      final now = DateTime.now().hour;
-      if (hour != now) setState(() => hour = now);
-    });
-  }
-
-  @override
-  void dispose() {
-    timer.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 80,
-
-    child: Stack(
-      children: [
-        Positioned(
-          left: 22,
-          top: 9,
-          child: Semantics(
-            button: widget.onEdit != null,
-            label: widget.onEdit == null ? null : "Editar perfil",
-            child: GestureDetector(
-              onTap: widget.onEdit,
-              child: ProfilePlaceholder(photo: widget.profile.photo),
-            ),
-          ),
-        ),
-        Positioned(
-          left: 99,
-          right: 24,
-          top: 29,
-          child: Text(
-            greeting(hour, widget.profile.name),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: greetingStyle,
-          ),
-        ),
-      ],
     ),
   );
 }

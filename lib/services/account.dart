@@ -1,3 +1,8 @@
+import 'dart:convert';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'collection.dart';
+import 'card_cloud.dart';
 import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -9,6 +14,7 @@ class Profile {
 }
 
 abstract interface class Account {
+  Collection collection(String id);
   String? get userId;
   Stream<String?> get changes;
   Future<void> login();
@@ -25,6 +31,21 @@ abstract interface class Account {
 class SupabaseAccount implements Account {
   SupabaseAccount(this.client);
   final SupabaseClient client;
+  @override
+  Collection collection(String id) =>
+      Collection(id, getApplicationSupportDirectory, SupabaseCards(client, id));
+  Future<void> _cache(String id, Profile profile) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'profile.$id',
+        jsonEncode({'name': profile.name, 'path': profile.path}),
+      );
+    } on Exception {
+      // Uma falha de cache não invalida um perfil salvo na nuvem.
+    }
+  }
+
   @override
   String? get userId => client.auth.currentSession?.user.id;
   @override
@@ -46,6 +67,25 @@ class SupabaseAccount implements Account {
 
   @override
   Future<Profile?> load(String id) async {
+    try {
+      final result = await _fetch(id).timeout(const Duration(seconds: 8));
+      if (result != null) await _cache(id, result);
+      return result;
+    } on AuthException {
+      rethrow;
+    } on PostgrestException {
+      rethrow;
+    } on Exception {
+      final raw = (await SharedPreferences.getInstance()).getString(
+        'profile.$id',
+      );
+      if (raw == null || userId != id) rethrow;
+      final data = jsonDecode(raw);
+      return Profile(data['name'], path: data['path']);
+    }
+  }
+
+  Future<Profile?> _fetch(String id) async {
     final row = await client
         .from('profiles')
         .select('display_name,avatar_path')
@@ -90,6 +130,8 @@ class SupabaseAccount implements Account {
         .upsert({'id': id, 'display_name': name, 'avatar_path': path})
         .select('id')
         .single();
-    return Profile(name, path: path, photo: photo ?? current?.photo);
+    final result = Profile(name, path: path, photo: photo ?? current?.photo);
+    await _cache(id, result);
+    return result;
   }
 }

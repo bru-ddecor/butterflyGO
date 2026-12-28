@@ -2,7 +2,7 @@
 
 Aplicativo móvel para colecionar fotos de borboletas e outros insetos encontrados em caminhadas.
 
-O aplicativo usa Flutter e Supabase Auth com Google (OAuth e PKCE). Após o primeiro login, informe o nome de preferência e, se desejar, escolha uma foto da galeria. Toque no avatar para editar o perfil ou sair. A coleção e o visor da câmera ainda são protótipos.
+O aplicativo usa Flutter e Supabase Auth com Google (OAuth e PKCE). Após o primeiro login, informe o nome de preferência e, se desejar, escolha uma foto da galeria. Toque no avatar para editar o perfil ou sair. O visor usa a câmera do aparelho, sem áudio. Cada conta tem sua coleção local, sincronizada com a tabela `cards` e o bucket privado `insect-photos`.
 
 ## Configuração
 
@@ -10,7 +10,7 @@ O aplicativo usa Flutter e Supabase Auth com Google (OAuth e PKCE). Após o prim
 - No cliente OAuth Web do Google, autorize o callback HTTPS exibido pelo provedor Google no Supabase. Adicione usuários de teste se necessário.
 - O banco precisa da tabela `profiles` com RLS por `id = auth.uid()` e do bucket privado `avatars` com acesso à pasta do usuário e suporte a PNG.
 - Para desenvolvimento, copie `.env.example` para `.env` e preencha apenas a URL e a chave publicável. No GitHub Actions, configure os mesmos nomes em Settings → Secrets and variables → Actions → Variables. Esses valores são incorporados ao aplicativo. Nunca use chaves administrativas.
-- O login e a consulta do perfil exigem conexão. A sessão é restaurada pelo SDK.
+- O primeiro login e a configuração do perfil exigem conexão. Com sessão restaurada pelo SDK e perfil já salvo no aparelho, a coleção pode ser usada offline.
 
 ## Como executar
 
@@ -39,3 +39,12 @@ Os testes usam sessões e respostas HTTP simuladas. No aparelho, verifique o ret
 ## Referência
 
 *Butterfly GO! — Documentação do Software.pdf*, de Bruna Tironi, fornecido com a tarefa. Este setup prepara a base para RNF008 (Android e iOS) e apoia RNF002 (usabilidade) e RNF003 (segurança). A validação completa desses requisitos depende das próximas etapas.
+
+## Testar a câmera em aparelho físico
+
+1. Abra a câmera pela home. Negue a permissão e confira a mensagem. Autorize a câmera nas configurações do aparelho se o sistema bloquear novos pedidos.
+2. Toque para uma foto ou mantenha pressionado para fotos sucessivas. A velocidade depende do aparelho. Feche pelo X e confira que nenhum card apareceu.
+3. Repita, toque na miniatura favorita e em **Usar esta foto**. Escolha a categoria e confirme em **Adicionar à coleção**. Deve aparecer um único card com o título “não identificado”.
+4. Repita em modo avião. Reabra o app e confira a foto local e o símbolo de envio pendente. Reconecte e mantenha a home aberta. O app tenta novamente a cada 30 segundos. Verifique se o símbolo desaparece e se o card aparece uma única vez ao acessar a conta em outro aparelho. Evite desinstalar ou limpar os dados enquanto houver envios pendentes.
+
+As capturas em [docs/telas](docs/telas) usam uma câmera simulada com a foto da floresta durante os testes de interface.

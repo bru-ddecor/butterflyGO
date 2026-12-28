@@ -135,6 +135,7 @@ class _AccountGateState extends State<AccountGate> {
           );
         }
         return HomeScreen(
+          createCollection: () => account.collection(uid),
           profile: profile,
           onEdit: () => setState(() => editing = true),
         );

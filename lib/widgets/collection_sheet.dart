@@ -1,4 +1,5 @@
-import 'empty_collection.dart';
+import '../services/collection.dart';
+import 'card_grid.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -6,16 +7,19 @@ class CollectionSheet extends StatefulWidget {
   const CollectionSheet({
     super.key,
     required this.openHeight,
+    required this.collection,
     this.closedHeight = 74,
   });
   final double openHeight, closedHeight;
+  final Collection collection;
 
   @override
-  State<CollectionSheet> createState() => _CollectionSheetState();
+  State<CollectionSheet> createState() => CollectionSheetState();
 }
 
-class _CollectionSheetState extends State<CollectionSheet> {
+class CollectionSheetState extends State<CollectionSheet> {
   bool open = false;
+  void expand() => setState(() => open = true);
   double drag = 0;
   @override
   Widget build(BuildContext context) => AnimatedContainer(
@@ -75,7 +79,7 @@ class _CollectionSheetState extends State<CollectionSheet> {
             bottom: 0,
             left: 20,
             right: 20,
-            child: const EmptyCollection(),
+            child: CardGrid(widget.collection),
           ),
       ],
     ),

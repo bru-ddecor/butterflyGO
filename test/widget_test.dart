@@ -2,7 +2,9 @@ import 'dart:async';
 import 'package:butterfly_go/services/account.dart';
 import 'package:flutter/material.dart';
 import 'package:butterfly_go/main.dart';
-import 'package:butterfly_go/screens/home.dart';
+import 'package:butterfly_go/screens/camera_screen.dart';
+import 'package:butterfly_go/widgets/header.dart';
+import 'package:butterfly_go/services/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -98,7 +100,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(invite, findsNothing);
       await tester.tap(find.bySemanticsLabel('Câmera'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(CameraScreen), findsOneWidget);
       await tester.tap(find.byTooltip('Fechar'));
       await tester.pumpAndSettle();
@@ -117,6 +120,8 @@ FakeAccount fake() {
 }
 
 class FakeAccount implements Account {
+  @override
+  Collection collection(String id) => TestCollection();
   final events = StreamController<String?>.broadcast();
   @override
   String? userId;
@@ -147,4 +152,17 @@ class FakeAccount implements Account {
     Profile? current,
     Uint8List? photo,
   ) async => profile = Profile(name, photo: photo);
+}
+
+class TestCollection extends ChangeNotifier implements Collection {
+  @override
+  List<Sighting> get items => [];
+  @override
+  bool get readError => false;
+  @override
+  Future<void> open() async {}
+  @override
+  Future<void> sync({bool refresh = false}) async {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
