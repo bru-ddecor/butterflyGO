@@ -93,6 +93,17 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      final credit = tester.getCenter(find.text('© Biblica'));
+      expect(
+        credit.dy,
+        greaterThan(tester.getBottomLeft(find.byType(VerseCard)).dy - 30),
+      );
+      await tester.dragFrom(
+        tester.getCenter(find.byType(VerseCard)),
+        const Offset(0, -100),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(find.text('© Biblica')), credit);
       expect(find.text(notice), findsNothing);
       await tester.ensureVisible(find.text('© Biblica'));
       await tester.pumpAndSettle();

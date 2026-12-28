@@ -87,54 +87,72 @@ class _VerseCardState extends State<VerseCard> with WidgetsBindingObserver {
   Widget content(Verse v) => LayoutBuilder(
     builder: (context, box) {
       final compact = box.maxHeight < 315 || v.text.length > 95;
-      return Center(
-        child: SingleChildScrollView(
-          primary: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                v.text,
-                textAlign: TextAlign.center,
-                style: verseStyle.copyWith(
-                  fontSize: v.text.length > 140
-                      ? 19
-                      : compact
-                      ? 22
-                      : 28,
+      return Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                primary: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      v.text,
+                      textAlign: TextAlign.center,
+                      style: verseStyle.copyWith(
+                        fontSize: v.text.length > 140
+                            ? 19
+                            : compact
+                            ? 22
+                            : 28,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      '${v.reference} · ${v.translation}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: forest,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 14),
-              Text(
-                '${v.reference} · ${v.translation}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: forest,
-                  fontWeight: FontWeight.w600,
-                ),
+            ),
+          ),
+          TextButtonTheme(
+            data: TextButtonThemeData(
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xff526450),
+                textStyle: const TextStyle(fontFamily: 'DMSans', fontSize: 11),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
               ),
-              Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  TextButton(
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: TextButton(
                     onPressed: () => showNotice(v),
                     child: Text(
                       v.publisher,
                       semanticsLabel: '${v.publisher}, direitos autorais',
                     ),
                   ),
-                  const Text('·'),
-                  TextButton(
+                ),
+                const Text('·'),
+                Flexible(
+                  child: TextButton(
                     onPressed: () => open(v.link),
                     child: Text('${v.platform} ↗'),
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       );
     },
   );
@@ -159,7 +177,7 @@ class _VerseCardState extends State<VerseCard> with WidgetsBindingObserver {
     child: CustomPaint(
       painter: const _Foliage(),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 30),
+        padding: const EdgeInsets.fromLTRB(30, 20, 30, 0),
         child: verse != null
             ? content(verse!)
             : Center(
