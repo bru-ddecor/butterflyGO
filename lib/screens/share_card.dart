@@ -126,36 +126,33 @@ class _ShareCardState extends State<ShareCard> {
   StoryTone tone = StoryTone.mata;
   FrameStyle style = FrameStyle.polaroid;
   bool dated = false, busy = false;
-  late final photos = <ImageProvider?>[
-    FileImage(widget.item.image),
-    null,
-    null,
-    null,
-  ];
+  late final cardPhoto = FileImage(widget.item.image);
+  final extras = List<ImageProvider?>.filled(2, null);
   bool get collage => style == FrameStyle.collage;
-  bool get canExport => !busy && (!collage || !photos.contains(null));
+  bool get canExport => !busy && (!collage || !extras.contains(null));
 
   Future<void> choose(int index) async {
-    if (busy) return;
-    final selected = await pickCollagePhoto(
-      context,
-      widget.cards,
-      widget.flowers,
-    );
-    if (!mounted || selected == null) return;
+    if (busy || (index != 1 && index != 2)) return;
     setState(() => busy = true);
-    var failed = false;
     try {
+      final selected = await pickCollagePhoto(
+        context,
+        widget.cards,
+        widget.flowers,
+      );
+      if (!mounted || selected == null) return;
+      var failed = false;
       await precacheImage(selected, context, onError: (_, __) => failed = true);
       if (!mounted) return;
-      if (failed) {
+      if (failed) throw const FormatException();
+      setState(() => extras[index - 1] = selected);
+    } catch (_) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Não foi possível abrir a foto. Escolha outra.'),
           ),
         );
-      } else {
-        setState(() => photos[index] = selected);
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -281,7 +278,7 @@ class _ShareCardState extends State<ShareCard> {
                           key: boundary,
                           child: collage
                               ? StoryCollage(
-                                  photos: photos,
+                                  photos: [cardPhoto, ...extras, cardPhoto],
                                   tone: tone,
                                   choose: choose,
                                   date: dated
@@ -301,7 +298,7 @@ class _ShareCardState extends State<ShareCard> {
                   const SizedBox(height: 16),
                   Text(
                     collage
-                        ? 'Toque para escolher ou trocar uma foto. Arraste para enquadrar.'
+                        ? 'A foto do card se repete na diagonal. Toque nos outros dois espaços para escolher ou trocar as fotos.'
                         : 'Arraste a foto para enquadrar',
                     textAlign: TextAlign.center,
                   ),

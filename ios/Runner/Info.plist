@@ -16,7 +16,7 @@
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>Salve uma cópia do card com a moldura escolhida em Fotos.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>Escolha uma foto da galeria para seu perfil no Butterfly GO!</string>
+    <string>Escolha uma foto da galeria para o perfil, o álbum de flores ou uma colagem no Butterfly GO!</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

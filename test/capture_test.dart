@@ -366,7 +366,16 @@ void main() {
       matching: find.byWidgetPredicate((w) => w is FilledButton),
     );
     expect(tester.widget<FilledButton>(saveButton).onPressed, isNull);
+    final slots = tester.widget<StoryCollage>(preview).photos;
+    expect(slots.first, FileImage(album.items.single.image));
+    expect(slots.last, same(slots.first));
+    expect(slots.whereType<ImageProvider>(), hasLength(2));
+    for (final n in [1, 4]) {
+      await select(find.bySemanticsLabel(RegExp('Foto do card, posição $n')));
+      expect(find.text('Escolher foto'), findsNothing);
+    }
     await select(find.bySemanticsLabel('Adicionar foto 2'));
+    expect(find.text('Galeria do celular'), findsOneWidget);
     await select(find.text('Flores'));
     expect(find.text('Ainda não há fotos aqui.'), findsOneWidget);
     await tester.binding.handlePopRoute();
@@ -380,11 +389,18 @@ void main() {
     await tester.runAsync(() async {
       await precacheImage(provider, tester.element(preview));
     });
-    for (int n = 2; n <= 4; n++) {
+    for (int n = 2; n <= 3; n++) {
+      expect(tester.widget<FilledButton>(saveButton).onPressed, isNull);
       await select(find.bySemanticsLabel('Adicionar foto $n'));
       await select(find.bySemanticsLabel('Escolher foto 1'));
     }
     expect(tester.widget<FilledButton>(saveButton).onPressed, isNotNull);
+    final before = tester.widget<StoryCollage>(preview).photos;
+    await select(find.bySemanticsLabel(RegExp('Trocar foto 2')));
+    expect(find.text('Escolher foto'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(tester.widget<StoryCollage>(preview).photos, equals(before));
     expect(find.byType(InteractiveViewer), findsNWidgets(4));
     await select(find.byTooltip('Terracota'));
     expect(tester.widget<StoryCollage>(preview).tone, StoryTone.terracota);

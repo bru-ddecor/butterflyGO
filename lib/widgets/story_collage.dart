@@ -25,6 +25,7 @@ class StoryCollage extends StatelessWidget {
         final w = box.maxWidth;
         Widget tile(int i, double left, double top, double angle) {
           final image = photos[i];
+          final fixed = i == 0 || i == 3;
           return Positioned(
             left: w * left,
             top: w * top,
@@ -32,12 +33,14 @@ class StoryCollage extends StatelessWidget {
             child: Transform.rotate(
               angle: angle,
               child: Semantics(
-                button: true,
-                label: image == null
+                button: !fixed,
+                label: fixed
+                    ? 'Foto do card, posição ${i + 1}'
+                    : image == null
                     ? 'Adicionar foto ${i + 1}'
                     : 'Trocar foto ${i + 1}',
                 child: GestureDetector(
-                  onTap: () => choose(i),
+                  onTap: fixed ? null : () => choose(i),
                   behavior: HitTestBehavior.opaque,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
