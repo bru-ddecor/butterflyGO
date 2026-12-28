@@ -74,8 +74,10 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(ButterflyGoApp(account: fake()));
       expect(find.text('Google'), findsNothing);
+      expect(find.text('Desenvolvido por Bruna Tironi'), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
+      expect(find.text('Desenvolvido por Bruna Tironi'), findsOneWidget);
       await tester.tap(find.text('Google'));
       await tester.pumpAndSettle();
       expect(find.text('Vamos nos conhecer?'), findsOneWidget);
@@ -86,6 +88,7 @@ void main() {
       await tester.tap(find.text('Continuar'));
       await tester.pumpAndSettle();
       expect(find.text('Tentar carregar o versículo'), findsOneWidget);
+      expect(find.bySemanticsLabel('Butterfly GO!'), findsOneWidget);
       final invite = find.text(
         'Nenhum bichinho por aqui ainda. Tire sua primeira foto e comece sua coleção.',
       );

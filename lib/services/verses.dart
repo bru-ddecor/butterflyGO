@@ -18,6 +18,19 @@ abstract interface class VerseProvider {
 }
 
 class NviProvider implements VerseProvider {
+  // Algumas respostas repetem o aviso completo. Nunca editar o texto do versículo.
+  static String _notice(String raw) {
+    final value = raw.trim();
+    for (final separator in RegExp(r'\r?\n+').allMatches(value)) {
+      final part = value.substring(0, separator.start).trimRight();
+      if (part.isNotEmpty &&
+          value.substring(separator.end).trimLeft() == part) {
+        return part;
+      }
+    }
+    return value;
+  }
+
   NviProvider(this.request);
   final Future<dynamic> Function(String? last) request;
   static final home = NviProvider((last) async {
@@ -44,7 +57,7 @@ class NviProvider implements VerseProvider {
       }
       final text = data['text'] as String;
       final reference = data['reference'] as String;
-      final copyright = data['copyright'] as String;
+      final copyright = _notice(data['copyright'] as String);
       if ([text, reference, copyright].any((s) => s.trim().isEmpty)) {
         return null;
       }

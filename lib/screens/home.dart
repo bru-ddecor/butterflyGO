@@ -117,6 +117,22 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
             child: _CameraButton(onTap: openCamera),
           ),
           Positioned(
+            top: buttonTop + 65,
+            bottom: 74,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Opacity(
+                opacity: .76,
+                child: Image.asset(
+                  'assets/images/logo-butterfly-go.png',
+                  width: 126,
+                  semanticLabel: 'Butterfly GO!',
+                ),
+              ),
+            ),
+          ),
+          Positioned(
             bottom: 0,
             left: 0,
             right: 0,

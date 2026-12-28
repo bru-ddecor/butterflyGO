@@ -28,6 +28,7 @@ class Sighting {
   List<String> previousPaths;
   final File image;
   bool pending, titlePending;
+  String get notes => row['notes'] as String? ?? '';
   String get editableTitle => title == 'não identificado' ? '' : title;
   String get id => row['id'] as String;
   DateTime get date => DateTime.parse(row['captured_at'] as String);
@@ -218,6 +219,19 @@ class Collection extends ChangeNotifier {
     }
   }
 
+  Future<void> saveNotes(String id, String notes) async {
+    if (_flowers) throw StateError('Álbum sem anotações');
+    final old = _items[id]!;
+    if (notes == old.notes) return;
+    final edited = Sighting(
+      {...old.row, 'notes': notes},
+      old.image,
+      titlePending: true,
+    );
+    await _record(edited, old.pending, replacing: old);
+    unawaited(sync());
+  }
+
   Future<void> rename(String id, String value) =>
       edit(id, value, _items[id]!.row['description'] as String);
   Future<void> edit(String id, String value, String description) async {
@@ -374,6 +388,19 @@ class Collection extends ChangeNotifier {
         final id = row['id'] as String;
         final path = row['photo_path'] as String;
         final prior = _items[id];
+        if (!_flowers &&
+            prior != null &&
+            !_deletions.containsKey(id) &&
+            !prior.pending &&
+            !prior.titlePending &&
+            prior.path == path &&
+            row['user_id'] == owner &&
+            (prior.notes != (row['notes'] ?? '') ||
+                prior.title != row['title'] ||
+                prior.row['description'] != row['description'])) {
+          await _record(Sighting(row, prior.image), false, replacing: prior);
+          continue;
+        }
         if (_deletions.containsKey(id) ||
             (prior != null &&
                 (!_flowers || prior.pending || prior.path == path)) ||

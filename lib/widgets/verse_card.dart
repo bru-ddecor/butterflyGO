@@ -66,6 +66,24 @@ class _VerseCardState extends State<VerseCard> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> showNotice(Verse v) => showDialog<void>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text('Direitos autorais · ${v.translation}', style: greetingStyle),
+      content: SingleChildScrollView(child: Text(v.copyright)),
+      actions: [
+        TextButton(
+          onPressed: () => open(v.publisherUrl),
+          child: Text('${v.publisher} ↗'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialog),
+          child: const Text('Fechar'),
+        ),
+      ],
+    ),
+  );
+
   Widget content(Verse v) => LayoutBuilder(
     builder: (context, box) {
       final compact = box.maxHeight < 315 || v.text.length > 95;
@@ -101,8 +119,11 @@ class _VerseCardState extends State<VerseCard> with WidgetsBindingObserver {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   TextButton(
-                    onPressed: () => open(v.publisherUrl),
-                    child: Text(v.publisher),
+                    onPressed: () => showNotice(v),
+                    child: Text(
+                      v.publisher,
+                      semanticsLabel: '${v.publisher}, direitos autorais',
+                    ),
                   ),
                   const Text('·'),
                   TextButton(
@@ -110,15 +131,6 @@ class _VerseCardState extends State<VerseCard> with WidgetsBindingObserver {
                     child: Text('${v.platform} ↗'),
                   ),
                 ],
-              ),
-              Text(
-                v.copyright,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.3,
-                  color: forest,
-                ),
               ),
             ],
           ),

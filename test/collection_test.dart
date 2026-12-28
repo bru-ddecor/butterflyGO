@@ -74,6 +74,7 @@ void main() {
       expect(cloud.cards.keys, [saved.id]);
       expect(cloud.files.keys, ['a/${saved.id}.jpg']);
       cloud.offline = true;
+      await second.saveNotes(saved.id, 'Primeiro passeio');
       await second.rename(saved.id, '  Visitante  ');
       expect(second.items.single.titlePending, true);
       expect(cloud.cards[saved.id]!['title'], 'não identificado');
@@ -81,6 +82,7 @@ void main() {
       final reopened = Collection('a', () async => dir, cloud);
       await reopened.open();
       expect(reopened.items.single.title, 'Visitante');
+      expect(reopened.items.single.notes, 'Primeiro passeio');
       cloud.offline = false;
       await reopened.sync();
       await pumpEventQueue();
@@ -99,6 +101,11 @@ void main() {
       );
       await restored.sync();
       expect(restored.items.single.id, saved.id);
+      expect(restored.items.single.notes, 'Primeiro passeio');
+      expect(restored.items.single.row['description'], '');
+      cloud.cards[saved.id]!['notes'] = 'Outra anotação';
+      await restored.sync(refresh: true);
+      expect(restored.items.single.notes, 'Outra anotação');
       expect(await restored.items.single.image.readAsBytes(), [1, 2, 3]);
       other.dispose();
       restored.dispose();

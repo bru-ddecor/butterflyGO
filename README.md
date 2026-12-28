@@ -65,7 +65,7 @@ Nas capturas do álbum, a [foto de demonstração](https://www.flickr.com/photos
 
 ## Versículo da home (RF014 e RNF012)
 
-O Butterfly GO! usa a NVI em português (YouVersion, ID 129) para uso gratuito e não comercial. A função autenticada entrega um versículo integral de cada vez. O cartão exibe o copyright recebido junto das atribuições com links para a Biblica e para a passagem na YouVersion. Em telas pequenas, role o conteúdo do cartão se necessário. As capturas [compacta](docs/telas/versiculo-compacto.png) e [padrão](docs/telas/versiculo-demo.png) usam dados fictícios.
+O Butterfly GO! usa a NVI em português (YouVersion, ID 129) para uso gratuito e não comercial. A função autenticada entrega um versículo integral de cada vez. A última linha reúne © Biblica e YouVersion. Toque em © Biblica para consultar o aviso integral e o link da editora ou em YouVersion para abrir a passagem. Em telas pequenas, role o conteúdo do cartão se necessário. As capturas [compacta](docs/telas/versiculo-compacto.png) e [padrão](docs/telas/versiculo-demo.png) usam dados fictícios.
 
 1. No Supabase do projeto, abra **Edge Functions → Secrets**. Cadastre `YOUVERSION_APP_KEY` com a App Key da YouVersion. Nunca coloque o valor no Dart, .env do Flutter, GitHub Actions, logs ou APK.
 2. Abra **Edge Functions → Deploy a new function → Via Editor**. Crie `verse` e substitua o conteúdo de `index.ts` pelo [arquivo da função](supabase/functions/verse/index.ts). A função usa as variáveis nativas SUPABASE_URL e SUPABASE_ANON_KEY e valida a sessão com o Supabase Auth antes de consultar a YouVersion. Não requer service_role.
@@ -84,7 +84,12 @@ Em caso de término da licença, remova `YOUVERSION_APP_KEY` de **Edge Functions
 
 ## Abrir, editar e apagar
 
+Antes de usar esta versão, execute [a migração das anotações](supabase/migrations/20261228000100_card_notes.sql) no SQL Editor do Supabase. A coluna usa as políticas de acesso já definidas em `cards`.
+
+- No fim do card, abra **Minhas anotações** pelo lápis. Em modo avião, salve um texto e reabra o app para conferir. Reconecte para sincronizar. Para limpar a anotação, salve o campo vazio.
+- A identificação por IA ainda está desativada. A área de informações fica separada da descrição e das anotações.
+
 - Toque na alça da coleção ou arraste-a para cima. A folha chega ao topo da área útil. Role a grade para ver os cards que não couberem. Arraste a alça para baixo para recolher.
-- Toque na imagem do card para ver a foto completa, o título e a descrição. O lápis nessa tela permite editar os dois campos offline. O lápis da grade continua editando o título.
-- Para apagar um card ou uma foto do álbum de flores, abra a imagem, toque na lixeira e confirme em **Apagar**. **Cancelar** mantém o item. Apagar um card remove também seu título e sua descrição. O app não remove a foto da galeria do celular.
+- Toque na imagem do card para ver o título, a descrição e a foto em um visor quadrado. Arraste a foto ou use dois dedos para ampliar sem alterar o arquivo. O lápis nessa tela permite editar os dois campos offline. O lápis da grade continua editando o título.
+- Para apagar um card ou uma foto do álbum de flores, abra a imagem, toque na lixeira e confirme em **Apagar**. **Cancelar** mantém o item. Apagar um card remove também seu título, sua descrição e suas anotações. O app não remove a foto da galeria do celular.
 - A exclusão fica registrada no aparelho até que o Supabase confirme a remoção. Se estiver offline, reconecte e mantenha o app aberto para sincronizar. Antes de limpar dados ou desinstalar, confira se os envios e as exclusões chegaram ao servidor.

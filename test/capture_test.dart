@@ -1,3 +1,4 @@
+import 'package:butterfly_go/widgets/square_photo.dart';
 import 'package:butterfly_go/screens/flowers.dart';
 import 'dart:io';
 import 'package:butterfly_go/screens/home.dart';
@@ -54,6 +55,12 @@ class TestCollection extends ChangeNotifier implements Collection {
 
   @override
   bool get readError => false;
+  @override
+  Future<void> saveNotes(String id, String notes) async {
+    items.single.row['notes'] = notes;
+    notifyListeners();
+  }
+
   @override
   Future<void> remove(Sighting item) async {
     items.remove(item);
@@ -253,6 +260,20 @@ void main() {
     expect(tester.getTopLeft(find.text('COLEÇÃO')).dy, lessThan(100));
     await tester.tap(find.byType(Image).last);
     await tester.pumpAndSettle();
+    final size = tester.getSize(find.byType(SquarePhoto));
+    expect(size.width, size.height);
+    expect(
+      find.text('Faça a identificação do bichinho para liberar as informações'),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byWidgetPredicate((w) => w is FilledButton).first,
+          )
+          .onPressed,
+      isNull,
+    );
     await tester.tap(find.byTooltip('Editar card'));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -262,6 +283,20 @@ void main() {
     await tester.tap(find.text('Salvar'));
     await tester.pumpAndSettle();
     expect(find.text('No jardim, depois da chuva.'), findsOneWidget);
+    await tester.ensureVisible(find.text('Minhas anotações'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Minhas anotações'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextFormField),
+      'Vi de manhã, na trilha perto de casa.',
+    );
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vi de manhã, na trilha perto de casa.'), findsOneWidget);
+    expect(find.text('No jardim, depois da chuva.'), findsOneWidget);
+    await tester.drag(find.text('Minhas anotações'), const Offset(0, -180));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Apagar card'));
     await tester.pumpAndSettle();
     expect(find.text('Apagar card da coleção?'), findsOneWidget);

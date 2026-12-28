@@ -43,6 +43,21 @@ class Welcome extends StatelessWidget {
                 semanticLabel: 'Butterfly GO!',
               ),
             ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: signUp ? 20 : 5,
+              child: const Text(
+                'Desenvolvido por Bruna Tironi',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Color(0xbaffffff),
+                  fontSize: 11,
+                  letterSpacing: .55,
+                  height: 1.25,
+                ),
+              ),
+            ),
             if (signUp) ...[
               const Positioned(
                 left: 0,

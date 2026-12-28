@@ -28,7 +28,7 @@ class _DeleteButtonState extends State<DeleteButton> {
         content: Text(
           widget.flower
               ? 'A foto será removida do álbum da sua conta. A original na galeria do celular será mantida.'
-              : 'A foto, o título e a descrição serão removidos da sua conta. Essa ação não pode ser desfeita.',
+              : 'A foto, o título, a descrição e as anotações serão removidos da sua conta. Essa ação não pode ser desfeita.',
         ),
         actions: [
           TextButton(

@@ -74,7 +74,11 @@ class SupabaseCards implements CardCloud {
     _check();
     await client
         .from(table)
-        .update({'title': card.title, 'description': card.row['description']})
+        .update({
+          'title': card.title,
+          'description': card.row['description'],
+          if (card.row.containsKey('notes')) 'notes': card.notes,
+        })
         .eq('user_id', owner)
         .eq('id', card.id)
         .select('id')
@@ -90,7 +94,7 @@ class SupabaseCards implements CardCloud {
           .select(
             flowers
                 ? 'id,user_id,photo_path,captured_at'
-                : 'id,user_id,photo_path,category,captured_at,title,description',
+                : 'id,user_id,photo_path,category,captured_at,title,description,notes',
           )
           .eq('user_id', owner)
           .order('captured_at')

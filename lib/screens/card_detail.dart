@@ -1,3 +1,4 @@
+import '../widgets/square_photo.dart';
 import 'package:flutter/material.dart';
 import '../services/collection.dart';
 import '../widgets/delete_button.dart';
@@ -57,6 +58,50 @@ class CardDetail extends StatelessWidget {
     }
   }
 
+  Future<void> editNotes(BuildContext context, Sighting item) async {
+    var notes = item.notes;
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: const Text('Minhas anotações', style: greetingStyle),
+        content: TextFormField(
+          initialValue: notes,
+          autofocus: true,
+          minLines: 4,
+          maxLines: 10,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            hintText: 'Escreva sobre esta foto…',
+          ),
+          onChanged: (s) => notes = s,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, notes),
+            child: const Text('Salvar'),
+          ),
+        ],
+      ),
+    );
+    if (result == null || !context.mounted) return;
+    try {
+      await collection.saveNotes(id, result);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Não foi possível salvar as anotações.'),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: collection,
@@ -87,29 +132,115 @@ class CardDetail extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             children: [
-              SizedBox(
-                height: MediaQuery.sizeOf(context).height * .5,
-                child: InteractiveViewer(
-                  child: Image.file(
-                    item.image,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, e, t) =>
-                        const Icon(Icons.broken_image_outlined),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
+              SquarePhoto(item.image, key: ValueKey(item.image.path)),
+              const SizedBox(height: 22),
               Text(
                 item.editableTitle.isEmpty ? 'Sem título' : item.title,
                 style: verseStyle.copyWith(color: forest),
               ),
-              const SizedBox(height: 12),
-              Text(
-                description.isEmpty ? 'Sem descrição' : description,
-                style: const TextStyle(
-                  fontSize: 17,
-                  height: 1.5,
-                  color: forest,
+              if (description.trim().isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  description,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    height: 1.5,
+                    color: forest,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: null,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(54),
+                  disabledBackgroundColor: const Color(0xffdfe7d5),
+                  disabledForegroundColor: forest,
+                ),
+                icon: const Icon(Icons.smart_toy_outlined, size: 22),
+                label: const Text(
+                  'Identificar bichinho com IA',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Em breve',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: forest),
+              ),
+              const SizedBox(height: 18),
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xffe5f1ee),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                padding: const EdgeInsets.all(20),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Informações e curiosidades',
+                      style: TextStyle(
+                        color: forest,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Faça a identificação do bichinho para liberar as informações',
+                      style: TextStyle(
+                        fontSize: 16,
+                        height: 1.4,
+                        color: forest,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Material(
+                color: const Color(0xffeef0dd),
+                borderRadius: BorderRadius.circular(22),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => editNotes(context, item),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Minhas anotações',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 17,
+                                  color: forest,
+                                ),
+                              ),
+                            ),
+                            Icon(Icons.edit_outlined, color: forest, size: 18),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          item.notes.isEmpty
+                              ? 'Escreva sobre esta foto…'
+                              : item.notes,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            height: 1.4,
+                            color: forest,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
