@@ -41,28 +41,16 @@ void main() {
       await tester.tap(find.text('Google'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Salmos 23:1'), findsOneWidget);
-      final invite = find.text('bichinho');
+      final invite = find.text(
+        'Nenhum bichinho por aqui ainda. Tire sua primeira foto e comece sua coleção.',
+      );
       expect(invite, findsOneWidget);
-      final bubble = find.textContaining('É assim que chamamos');
-      await tester.tap(invite);
+      await tester.tap(find.text('COLEÇÃO'));
       await tester.pumpAndSettle();
-      expect(bubble, findsOneWidget);
-      await tester.tap(bubble);
+      expect(invite, findsNothing);
+      await tester.tap(find.text('COLEÇÃO'));
       await tester.pumpAndSettle();
-      expect(bubble, findsOneWidget);
-      await tester.tap(invite);
-      await tester.pumpAndSettle();
-      expect(bubble, findsNothing);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pumpAndSettle();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
-      expect(bubble, findsOneWidget);
-      await tester.tap(find.textContaining('Salmos 23:1'));
-      await tester.pumpAndSettle();
-      expect(bubble, findsNothing);
-      await tester.tap(invite);
-      await tester.pumpAndSettle();
+      expect(invite, findsOneWidget);
       await tester.drag(find.text("COLEÇÃO"), const Offset(0, 120));
       await tester.pumpAndSettle();
       expect(invite, findsNothing);
