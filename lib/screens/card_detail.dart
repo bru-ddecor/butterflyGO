@@ -1,3 +1,4 @@
+import 'share_card.dart';
 import '../widgets/square_photo.dart';
 import 'package:flutter/material.dart';
 import '../services/collection.dart';
@@ -120,6 +121,7 @@ class CardDetail extends StatelessWidget {
           leading: const CloseButton(),
           title: Text(category?.label ?? 'Coleção', style: greetingStyle),
           actions: [
+            ShareCardButton(item),
             IconButton(
               tooltip: 'Editar card',
               onPressed: () => edit(context, item),

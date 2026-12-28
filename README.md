@@ -93,3 +93,9 @@ Antes de usar esta versão, execute [a migração das anotações](supabase/migr
 - Toque na imagem do card para ver o título, a descrição e a foto em um visor quadrado. Arraste a foto ou use dois dedos para ampliar sem alterar o arquivo. O lápis nessa tela permite editar os dois campos offline. O lápis da grade continua editando o título.
 - Para apagar um card ou uma foto do álbum de flores, abra a imagem, toque na lixeira e confirme em **Apagar**. **Cancelar** mantém o item. Apagar um card remove também seu título, sua descrição e suas anotações. O app não remove a foto da galeria do celular.
 - A exclusão fica registrada no aparelho até que o Supabase confirme a remoção. Se estiver offline, reconecte e mantenha o app aberto para sincronizar. Antes de limpar dados ou desinstalar, confira se os envios e as exclusões chegaram ao servidor.
+
+## Compartilhar um card (RF008)
+
+Abra o card e toque no ícone de compartilhar. Escolha Polaroid, Bosque ou Orvalho e arraste a foto para enquadrar. A data é opcional e usa o horário local da captura registrado no card. A imagem PNG tem 1080 pixels de largura e inclui a foto enquadrada, o título se preenchido e a marca do app. Anotações e descrição ficam fora da imagem.
+
+No Android, **Salvar imagem** abre o seletor de arquivos. No iOS, use as opções de salvamento do menu de compartilhamento. A sugestão **Criar** após um print depende da notificação do sistema (Android 14 ou posterior e iOS). O app não lê o print. No Android, teste com os botões físicos de captura. O sistema pode exibir um aviso de detecção.

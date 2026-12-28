@@ -227,7 +227,12 @@ void main() {
     addTearDown(tester.view.reset);
     album.items.add(
       Sighting(
-        {'id': '1', 'title': 'não identificado', 'description': ''},
+        {
+          'id': '1',
+          'captured_at': '2026-03-14T12:00:00',
+          'title': 'não identificado',
+          'description': '',
+        },
         File('assets/images/floresta-splash.png'),
         pending: true,
       ),
@@ -258,6 +263,13 @@ void main() {
       findsOneWidget,
     );
     expect(tester.getTopLeft(find.text('COLEÇÃO')).dy, lessThan(100));
+    await tester.runAsync(() async {
+      await FileImage(album.items.single.image).evict();
+      await precacheImage(
+        FileImage(album.items.single.image),
+        tester.element(find.byType(HomeScreen)),
+      );
+    });
     await tester.tap(find.byType(Image).last);
     await tester.pumpAndSettle();
     final size = tester.getSize(find.byType(SquarePhoto));
@@ -274,6 +286,37 @@ void main() {
           .onPressed,
       isNull,
     );
+    final logo = await tester.runAsync(
+      () => decodeImageFromList(
+        File('assets/images/logo-butterfly-go.png').readAsBytesSync(),
+      ),
+    );
+    final logoKey = AssetBundleImageKey(
+      bundle: rootBundle,
+      name: 'assets/images/logo-butterfly-go.png',
+      scale: 1,
+    );
+    imageCache.evict(logoKey);
+    imageCache.putIfAbsent(
+      logoKey,
+      () => OneFrameImageStreamCompleter(Future.value(ImageInfo(image: logo!))),
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('Compartilhar card'));
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    expect(find.text('14 · mar · 2026'), findsNothing);
+    await tester.tap(find.text('Mostrar data da foto'));
+    await tester.pumpAndSettle();
+    expect(find.text('14 · mar · 2026'), findsOneWidget);
+    await tester.tap(find.text('Bosque'));
+    await tester.pumpAndSettle();
+    expect(find.text('14 · mar · 2026'), findsOneWidget);
+    await tester.tap(find.text('Orvalho'));
+    await tester.pumpAndSettle();
+    expect(find.text('14 · mar · 2026'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Editar card'));
     await tester.pumpAndSettle();
     await tester.enterText(

@@ -4,8 +4,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class SquarePhoto extends StatefulWidget {
-  const SquarePhoto(this.file, {super.key});
+  const SquarePhoto(this.file, {super.key, this.radius = 26});
   final File file;
+  final double radius;
   @override
   State<SquarePhoto> createState() => _SquarePhotoState();
 }
@@ -44,7 +45,7 @@ class _SquarePhotoState extends State<SquarePhoto> {
     return AspectRatio(
       aspectRatio: 1,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(widget.radius),
         child: failed
             ? const Icon(Icons.broken_image_outlined)
             : image == null
