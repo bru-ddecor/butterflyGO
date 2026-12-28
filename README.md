@@ -51,7 +51,7 @@ As capturas em [docs/telas](docs/telas) usam uma câmera simulada com a foto da 
 
 ## Meu álbum de flores
 
-1. Toque no buquê ao lado da saudação e em **Adicionar foto**. Cancele a seleção e confira que o álbum continua vazio.
+1. Toque na flor amarela ao lado da saudação e em **Adicionar foto**. Cancele a seleção e confira que o álbum continua vazio.
 2. Escolha uma foto da galeria. Toque na miniatura e use a pinça para ampliar. Volte à home e confira que a coleção de bichinhos permanece igual.
 3. Adicione uma foto offline, reabra o app na mesma conta e confira se a miniatura com a nuvem permanece. Reconecte e verifique se o símbolo desaparece. Em outro aparelho com a mesma conta, confira se a foto aparece uma vez.
 

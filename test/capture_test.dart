@@ -150,73 +150,74 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Buquê abre álbum, cancelar não adiciona e foto abre ampliada', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(402, 874);
-    tester.view.padding = FakeViewPadding(top: 27);
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: appTheme,
-        home: HomeScreen(
-          profile: const Profile('Bia'),
-          onEdit: () {},
-          createCollection: () => TestCollection(),
-          createFlowers: () => TestCollection(),
+  testWidgets(
+    'Flor amarela abre álbum, cancelar não adiciona e foto abre ampliada',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(402, 874);
+      tester.view.padding = FakeViewPadding(top: 27);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: appTheme,
+          home: HomeScreen(
+            profile: const Profile('Bia'),
+            onEdit: () {},
+            createCollection: () => TestCollection(),
+            createFlowers: () => TestCollection(),
+          ),
         ),
-      ),
-    );
-    await tester.tap(find.byTooltip(albumName));
-    await tester.pumpAndSettle();
-    expect(find.text(albumName), findsOneWidget);
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    expect(find.text('COLEÇÃO'), findsOneWidget);
-    var cancel = true;
-    await tester.pumpWidget(
-      MaterialApp(
-        key: UniqueKey(),
-        debugShowCheckedModeBanner: false,
-        theme: appTheme,
-        home: FlowerAlbum(
-          album: album,
-          pick: () async => cancel ? null : Uint8List(1),
+      );
+      await tester.tap(find.byTooltip(albumName));
+      await tester.pumpAndSettle();
+      expect(find.text(albumName), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('COLEÇÃO'), findsOneWidget);
+      var cancel = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          debugShowCheckedModeBanner: false,
+          theme: appTheme,
+          home: FlowerAlbum(
+            album: album,
+            pick: () async => cancel ? null : Uint8List(1),
+          ),
         ),
-      ),
-    );
-    await tester.tap(find.text('Adicionar foto'));
-    await tester.pumpAndSettle();
-    expect(album.items, isEmpty);
-    cancel = false;
-    await tester.tap(find.text('Adicionar foto'));
-    await tester.pumpAndSettle();
-    expect(album.items, hasLength(1));
-    await tester.tap(find.byKey(const ValueKey('flower-0')));
-    await tester.pumpAndSettle();
-    expect(find.byType(InteractiveViewer), findsOneWidget);
-    await tester.tap(find.byTooltip('Recortar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Salvar'), findsOneWidget);
-    await tester.tap(find.text('Cancelar'));
-    await tester.pumpAndSettle();
-    expect(album.items, hasLength(1));
-    await tester.tap(find.byTooltip('Apagar foto'));
-    await tester.pumpAndSettle();
-    expect(find.text('Apagar foto do álbum?'), findsOneWidget);
-    await tester.tap(find.text('Cancelar'));
-    await tester.pumpAndSettle();
-    expect(album.items, hasLength(1));
-    await tester.tap(find.byTooltip('Apagar foto'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Apagar'));
-    await tester.pumpAndSettle();
-    expect(album.items, isEmpty);
-    await tester.pumpAndSettle();
-    expect(find.byType(InteractiveViewer), findsNothing);
-  });
+      );
+      await tester.tap(find.text('Adicionar foto'));
+      await tester.pumpAndSettle();
+      expect(album.items, isEmpty);
+      cancel = false;
+      await tester.tap(find.text('Adicionar foto'));
+      await tester.pumpAndSettle();
+      expect(album.items, hasLength(1));
+      await tester.tap(find.byKey(const ValueKey('flower-0')));
+      await tester.pumpAndSettle();
+      expect(find.byType(InteractiveViewer), findsOneWidget);
+      await tester.tap(find.byTooltip('Recortar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Salvar'), findsOneWidget);
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(album.items, hasLength(1));
+      await tester.tap(find.byTooltip('Apagar foto'));
+      await tester.pumpAndSettle();
+      expect(find.text('Apagar foto do álbum?'), findsOneWidget);
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(album.items, hasLength(1));
+      await tester.tap(find.byTooltip('Apagar foto'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apagar'));
+      await tester.pumpAndSettle();
+      expect(album.items, isEmpty);
+      await tester.pumpAndSettle();
+      expect(find.byType(InteractiveViewer), findsNothing);
+    },
+  );
 
   testWidgets('Foto e título do card aparecem ao abrir a coleção', (
     tester,

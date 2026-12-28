@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../services/collection.dart';
 import '../services/gallery.dart';
 import '../theme/app_theme.dart';
-import '../widgets/bouquet.dart';
+import '../widgets/album_flower.dart';
 import '../widgets/frame.dart';
 
 const albumName = 'Meu álbum de flores';
@@ -20,7 +20,7 @@ class FlowerButton extends StatelessWidget {
       minimumSize: const Size.square(50),
     ),
     onPressed: onPressed,
-    icon: const Bouquet(),
+    icon: const AlbumFlower(),
   );
 }
 
@@ -99,7 +99,7 @@ class _FlowerAlbumState extends State<FlowerAlbum> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Bouquet(size: 86),
+                          const AlbumFlower(size: 86),
                           const SizedBox(height: 24),
                           Text(
                             widget.album.readError
