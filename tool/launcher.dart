@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Renderiza a camada transparente a partir da mesma flor usada no álbum.
 void main() {
-  testWidgets('Desenha a flor e a borboleta do ícone', (tester) async {
+  testWidgets('Desenha a flor, a borboleta e as iniciais do ícone', (
+    tester,
+  ) async {
     await tester.pumpWidget(const AlbumFlower());
     final flower = tester
         .widget<CustomPaint>(find.byType(CustomPaint))
@@ -30,6 +32,22 @@ void main() {
         const Rect.fromLTWH(340, 39, 94, 87),
         const Rect.fromLTWH(60, 10, 94 * .31, 87 * .31),
         Paint()..filterQuality = FilterQuality.high,
+      );
+      // O B e o GO! vêm do mesmo arquivo para preservar a escrita original.
+      final signature = Paint()
+        ..filterQuality = FilterQuality.high
+        ..color = const Color(0x92ffffff);
+      canvas.drawImageRect(
+        logo,
+        const Rect.fromLTWH(1, 61, 165, 180),
+        const Rect.fromLTWH(57, 75, 13.2, 14.4),
+        signature,
+      );
+      canvas.drawImageRect(
+        logo,
+        const Rect.fromLTWH(201, 214, 231, 111),
+        const Rect.fromLTWH(70.4, 78.8, 14.784, 7.104),
+        signature,
       );
       logo.dispose();
       codec.dispose();
