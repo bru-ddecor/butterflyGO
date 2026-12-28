@@ -1,3 +1,4 @@
+import '../widgets/mosaic.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../services/collection.dart';
@@ -115,77 +116,7 @@ class _FlowerAlbumState extends State<FlowerAlbum> {
                     ),
                   );
                 }
-                return GridView.builder(
-                  itemCount: photos.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: .82,
-                  ),
-                  itemBuilder: (_, i) {
-                    final photo = photos[i];
-                    return Semantics(
-                      button: true,
-                      label: 'Abrir foto ${i + 1}',
-                      child: GestureDetector(
-                        onTap: () => showDialog<void>(
-                          context: context,
-                          builder: (dialog) => Dialog.fullscreen(
-                            backgroundColor: Colors.black,
-                            child: SafeArea(
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  InteractiveViewer(
-                                    child: Image.file(
-                                      photo.image,
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ),
-                                  const Align(
-                                    alignment: Alignment.topRight,
-                                    child: CloseButton(color: Colors.white),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(24),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Image.file(
-                                photo.image,
-                                fit: BoxFit.cover,
-                                cacheWidth: 540,
-                                errorBuilder: (_, e, t) =>
-                                    const Icon(Icons.broken_image_outlined),
-                              ),
-                              if (photo.pending)
-                                const Positioned(
-                                  right: 10,
-                                  bottom: 10,
-                                  child: CircleAvatar(
-                                    backgroundColor: sky,
-                                    radius: 16,
-                                    child: Icon(
-                                      Icons.cloud_upload_outlined,
-                                      color: forest,
-                                      size: 18,
-                                      semanticLabel: 'Sincronização pendente',
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                );
+                return Mosaic(photos: photos, album: widget.album);
               },
             ),
           ),

@@ -98,7 +98,10 @@ void main() {
       final cloud = Cloud();
       final flowers = Collection.flowers('a', () async => dir, cloud);
       await flowers.open();
-      await flowers.addFlower(Uint8List.fromList([1, 2, 3]));
+      final original = await File(
+        'assets/images/floresta-splash.png',
+      ).readAsBytes();
+      await flowers.addFlower(original);
       await flowers.sync();
       expect(flowers.items.single.pending, true);
       flowers.dispose();
@@ -127,7 +130,8 @@ void main() {
         cloud,
       );
       await restored.sync();
-      expect(await restored.items.single.image.readAsBytes(), [1, 2, 3]);
+      expect(await restored.items.single.image.readAsBytes(), original);
+      expect(restored.items.single.ratio, closeTo(804 / 1748, 0.001));
       for (final album in [cards, other, reopened, restored]) {
         album.dispose();
       }

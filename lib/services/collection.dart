@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+import 'package:mime/mime.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -16,10 +18,12 @@ class Sighting {
   Sighting(
     this.row,
     this.image, {
+    this.ratio = 1,
     this.pending = false,
     this.titlePending = false,
   });
   final Map<String, dynamic> row;
+  final double ratio;
   final File image;
   bool pending, titlePending;
   String get editableTitle => title == 'não identificado' ? '' : title;
@@ -42,7 +46,30 @@ class Collection extends ChangeNotifier {
   Collection.flowers(this.owner, this.root, this.cloud) : _flowers = true;
   final bool _flowers;
   String get _folder => _flowers ? 'flowers' : 'cards';
-  String get _extension => _flowers ? 'png' : 'jpg';
+  String _extension(String path) {
+    if (!_flowers) return 'jpg';
+    final ext = path.split('.').last.toLowerCase();
+    if (!RegExp(r'^[a-z0-9]{2,6}$').hasMatch(ext)) {
+      throw const FormatException();
+    }
+    return ext;
+  }
+
+  Future<double> _ratio(Uint8List bytes) async {
+    if (!_flowers) return 1;
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    try {
+      final descriptor = await ui.ImageDescriptor.encoded(buffer);
+      try {
+        return descriptor.width / descriptor.height;
+      } finally {
+        descriptor.dispose();
+      }
+    } finally {
+      buffer.dispose();
+    }
+  }
+
   final String owner;
   final Future<Directory> Function() root;
   final CardCloud cloud;
@@ -71,9 +98,14 @@ class Collection extends ChangeNotifier {
         if (f is! File || !f.path.endsWith('.json')) continue;
         try {
           final data = jsonDecode(await f.readAsString());
+          final ext = _extension(data['row']['photo_path']);
+          final file = File('${dir.path}/${data["row"]["id"]}.$ext');
           final card = Sighting(
             data['row'],
-            File('${dir.path}/${data["row"]["id"]}.$_extension'),
+            file,
+            ratio:
+                data['ratio'] ??
+                (_flowers ? await _ratio(await file.readAsBytes()) : 1.0),
             pending: data['pending'],
             titlePending: data['titlePending'] ?? false,
           );
@@ -120,6 +152,7 @@ class Collection extends ChangeNotifier {
       await tmp.writeAsString(
         jsonEncode({
           'row': card.row,
+          if (_flowers) 'ratio': card.ratio,
           'pending': pending,
           'titlePending': titlePending,
         }),
@@ -146,28 +179,39 @@ class Collection extends ChangeNotifier {
     });
   }
 
-  Future<void> addFlower(Uint8List png) async {
+  Future<void> addFlower(Uint8List bytes) async {
     if (!_flowers) throw StateError('Use o álbum de flores');
     final id = const Uuid().v4();
+    final ratio = await _ratio(bytes);
+    final mime = lookupMimeType('', headerBytes: bytes);
+    if (mime == null || !mime.startsWith('image/')) {
+      throw const FormatException();
+    }
+    final ext = mime == 'image/jpeg' ? 'jpg' : extensionFromMime(mime);
     final image = await File(
-      '${(await directory).path}/$id.png',
-    ).writeAsBytes(png, flush: true);
-    await _insert(id, image, DateTime.now(), {});
+      '${(await directory).path}/$id.$ext',
+    ).writeAsBytes(bytes, flush: true);
+    await _insert(id, image, DateTime.now(), {}, ratio: ratio);
   }
 
   Future<void> _insert(
     String id,
     File image,
     DateTime taken,
-    Map<String, dynamic> details,
-  ) async {
-    final card = Sighting({
-      'id': id,
-      'user_id': owner,
-      'photo_path': '$owner/$id.$_extension',
-      'captured_at': taken.toUtc().toIso8601String(),
-      ...details,
-    }, image);
+    Map<String, dynamic> details, {
+    double ratio = 1,
+  }) async {
+    final card = Sighting(
+      {
+        'id': id,
+        'user_id': owner,
+        'photo_path': '$owner/${image.uri.pathSegments.last}',
+        'captured_at': taken.toUtc().toIso8601String(),
+        ...details,
+      },
+      image,
+      ratio: ratio,
+    );
     try {
       await _record(card, true);
     } catch (_) {
@@ -222,10 +266,11 @@ class Collection extends ChangeNotifier {
         }
         try {
           final bytes = await cloud.download(path);
+          final ratio = await _ratio(bytes);
           final file = await File(
-            '${(await directory).path}/$id.$_extension',
+            '${(await directory).path}/$id.${_extension(path)}',
           ).writeAsBytes(bytes, flush: true);
-          await _record(Sighting(row, file), false);
+          await _record(Sighting(row, file, ratio: ratio), false);
         } on Exception {
           _pull = true;
         }

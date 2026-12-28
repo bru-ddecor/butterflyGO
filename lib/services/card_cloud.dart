@@ -1,3 +1,4 @@
+import 'package:mime/mime.dart';
 import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'collection.dart';
@@ -26,7 +27,7 @@ class SupabaseCards implements CardCloud {
           card.image,
           fileOptions: FileOptions(
             upsert: true,
-            contentType: flowers ? 'image/png' : 'image/jpeg',
+            contentType: lookupMimeType(card.path),
           ),
         );
     _check();

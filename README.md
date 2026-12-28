@@ -55,6 +55,10 @@ As capturas em [docs/telas](docs/telas) usam uma câmera simulada com a foto da 
 2. Escolha uma foto da galeria. Toque na miniatura e use a pinça para ampliar. Volte à home e confira que a coleção de bichinhos permanece igual.
 3. Adicione uma foto offline, reabra o app na mesma conta e confira se a miniatura com a nuvem permanece. Reconecte e verifique se o símbolo desaparece. Em outro aparelho com a mesma conta, confira se a foto aparece uma vez.
 
-O app guarda uma cópia em PNG sem os metadados EXIF, com até 1600 pixels por lado. A data registrada é a da importação. A sincronização usa a tabela `flower_photos` e o bucket privado `flower-photos`, separados da coleção.
+O app preserva os bytes entregues pela galeria do aparelho, inclusive eventuais metadados EXIF de localização. O seletor do sistema pode converter formatos antes da entrega. O dispositivo precisa reconhecer a imagem e o bucket precisa aceitar seu tamanho e tipo para o envio.
 
-Nas capturas do álbum, a [foto de demonstração](https://www.flickr.com/photos/vultilion/6056698931/) é creditada a danielbuechele conforme a distribuição do scikit-learn, sob [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). A miniatura mostra um recorte. A foto não acompanha o aplicativo.
+O mosaico mantém as proporções, sem espaçamento entre fotos. A altura das fileiras é limitada a dois terços da largura do mosaico. Só a última pode ficar incompleta. Para testar, misture fotos verticais, quadradas e panorâmicas. Abra uma foto, toque em **Recortar**, arraste os cantos ou mova a seleção. **Salvar cópia** cria um novo PNG e mantém o original. **Cancelar** deixa o álbum como estava.
+
+A data registrada é a da importação. A sincronização usa a tabela `flower_photos` e o bucket privado `flower-photos`, separados da coleção.
+
+Nas capturas do álbum, a [foto de demonstração](https://www.flickr.com/photos/vultilion/6056698931/) é creditada a danielbuechele conforme a distribuição do scikit-learn, sob [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). O mosaico de teste inclui recortes manuais da mesma imagem para demonstrar proporções diferentes. A foto não acompanha o aplicativo.

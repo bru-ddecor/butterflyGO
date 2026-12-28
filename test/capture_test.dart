@@ -175,9 +175,15 @@ void main() {
     await tester.tap(find.text('Adicionar foto'));
     await tester.pumpAndSettle();
     expect(album.items, hasLength(1));
-    await tester.tap(find.byType(ClipRRect).last);
+    await tester.tap(find.byKey(const ValueKey('flower-0')));
     await tester.pumpAndSettle();
     expect(find.byType(InteractiveViewer), findsOneWidget);
+    await tester.tap(find.byTooltip('Recortar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Salvar cópia'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(album.items, hasLength(1));
     await tester.tap(find.byType(CloseButton));
     await tester.pumpAndSettle();
     expect(find.byType(InteractiveViewer), findsNothing);
