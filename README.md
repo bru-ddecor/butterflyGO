@@ -2,12 +2,12 @@
 
 Aplicativo móvel para colecionar fotos de borboletas e outros insetos encontrados em caminhadas.
 
-Esta primeira versão exibe apenas **Butterfly GO!** sobre fundo claro. O tema usa verde (`#2E7D33`) e azul-marinho (`#0D1A59`).
+O protótipo inclui splash, cadastro simulado, home com coleção vazia e visor de câmera estático. O tema usa verde (#93AB70), verde escuro (#313B28) e azul claro (#D1EFF9).
 
 ## Tecnologias
 
 Flutter e Dart compartilham o código de interface entre Android e iOS.
-O projeto prevê Supabase para autenticação, banco de dados e fotos, armazenamento local com sincronização e APIs de identificação visual sob demanda, curiosidades e versículos. Essas integrações ficam para etapas futuras. A tela provisória funciona sem credenciais e sem arquivo `.env`.
+O projeto prevê Supabase para autenticação, banco de dados e fotos, armazenamento local com sincronização e APIs de identificação visual sob demanda, curiosidades e versículos. Essas integrações ficam para etapas futuras. O protótipo funciona sem credenciais e sem arquivo `.env`.
 
 ## Como executar
 
@@ -22,7 +22,7 @@ flutter devices
 flutter run
 ```
 
-Se houver vários dispositivos, use `flutter run -d ID`, substituindo `ID` pelo identificador listado. Confira se o nome aparece centralizado. Pressione `q` no terminal para encerrar.
+Se houver vários dispositivos, use `flutter run -d ID`, substituindo `ID` pelo identificador listado. Toque em Google, abra e recolha a coleção, toque na câmera e volte pelo X. Pressione `q` no terminal para encerrar.
 
 ## Verificação
 
@@ -31,7 +31,7 @@ flutter analyze
 flutter test
 ```
 
-O teste de widget renderiza a tela provisória e confere o nome e as cores do tema.
+Os testes verificam saudação, navegação e folha da coleção em dois tamanhos de tela.
 
 ## Referência
 

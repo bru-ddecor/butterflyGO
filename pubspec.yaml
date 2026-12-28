@@ -17,3 +17,14 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/fonts/Inter-OFL.txt
+    - assets/fonts/InclusiveSans-OFL.txt
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+    - family: Inclusive Sans
+      fonts:
+        - asset: assets/fonts/InclusiveSans.ttf
