@@ -1,5 +1,5 @@
 import '../widgets/album_flower.dart';
-import 'dart:io';
+
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -67,10 +67,13 @@ class _ShareCardButtonState extends State<ShareCardButton> {
   }
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: 'Compartilhar card',
+  Widget build(BuildContext context) => OutlinedButton.icon(
     onPressed: open,
-    icon: const Icon(Icons.ios_share_rounded),
+    icon: const Icon(Icons.auto_awesome_outlined),
+    label: const Text(
+      'Criar lembrança com moldura',
+      textAlign: TextAlign.center,
+    ),
   );
 }
 
@@ -133,15 +136,27 @@ class _ShareCardState extends State<ShareCard> {
       if (save) {
         final saved = await _channel.invokeMethod<bool>('save', png);
         if (mounted && saved == true) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Imagem salva.')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Imagem salva na galeria.')),
+          );
         }
       } else {
         await Share.shareXFiles(
           [XFile.fromData(png, mimeType: 'image/png')],
           fileNameOverrides: ['Butterfly-GO.png'],
           sharePositionOrigin: origin,
+        );
+      }
+    } on PlatformException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              e.code == 'permission'
+                  ? 'Permita salvar fotos nas configurações do celular.'
+                  : 'Não foi possível exportar a imagem.',
+            ),
+          ),
         );
       }
     } catch (_) {
@@ -232,16 +247,15 @@ class _ShareCardState extends State<ShareCard> {
                   onChanged: (value) => setState(() => dated = value),
                 ),
                 FilledButton.icon(
+                  onPressed: busy ? null : () => export(true),
+                  icon: const Icon(Icons.save_alt_rounded),
+                  label: const Text('Salvar na galeria'),
+                ),
+                TextButton.icon(
                   onPressed: busy ? null : () => export(false),
                   icon: const Icon(Icons.ios_share),
                   label: const Text('Compartilhar'),
                 ),
-                if (Platform.isAndroid)
-                  TextButton.icon(
-                    onPressed: busy ? null : () => export(true),
-                    icon: const Icon(Icons.download),
-                    label: const Text('Salvar imagem'),
-                  ),
               ],
             ),
           );

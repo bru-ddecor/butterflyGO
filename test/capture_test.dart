@@ -306,9 +306,10 @@ void main() {
       () => OneFrameImageStreamCompleter(Future.value(ImageInfo(image: logo!))),
     );
     await tester.pump();
-    await tester.tap(find.byTooltip('Compartilhar card'));
+    await tester.tap(find.text('Criar lembrança com moldura'));
     await tester.pumpAndSettle();
     await tester.pumpAndSettle();
+    expect(find.text('Salvar na galeria'), findsOneWidget);
     expect(find.text('14 · mar · 2026'), findsNothing);
     await tester.tap(find.text('Mostrar data da foto'));
     await tester.pumpAndSettle();

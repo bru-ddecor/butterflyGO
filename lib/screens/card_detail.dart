@@ -121,7 +121,6 @@ class CardDetail extends StatelessWidget {
           leading: const CloseButton(),
           title: Text(category?.label ?? 'Coleção', style: greetingStyle),
           actions: [
-            ShareCardButton(item),
             IconButton(
               tooltip: 'Editar card',
               onPressed: () => edit(context, item),
@@ -135,7 +134,9 @@ class CardDetail extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             children: [
               SquarePhoto(item.image, key: ValueKey(item.image.path)),
-              const SizedBox(height: 22),
+              const SizedBox(height: 10),
+              ShareCardButton(item),
+              const SizedBox(height: 16),
               Text(
                 item.editableTitle.isEmpty ? 'Sem título' : item.title,
                 style: verseStyle.copyWith(color: forest),

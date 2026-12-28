@@ -1,7 +1,12 @@
 package com.example.butterfly_go
 
 import android.app.Activity
-import android.content.Intent
+import android.Manifest
+import android.content.ContentValues
+import android.content.pm.PackageManager
+import android.os.Environment
+import android.provider.MediaStore
+import java.util.UUID
 import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -30,17 +35,15 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "save" -> {
-                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "image/png"
-                        putExtra(Intent.EXTRA_TITLE, "Butterfly-GO.png")
-                    }
-                    export = Pair(call.arguments as ByteArray, result)
-                    try {
-                        startActivityForResult(intent, 8051)
-                    } catch (e: Exception) {
-                        export = null
-                        result.error("save", null, null)
+                    val bytes = call.arguments as ByteArray
+                    if (export != null) {
+                        result.error("busy", null, null)
+                    } else if (Build.VERSION.SDK_INT in 23..28 &&
+                        checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                        export = Pair(bytes, result)
+                        requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), 8051)
+                    } else {
+                        savePhoto(bytes, result)
                     }
                 }
                 else -> result.notImplemented()
@@ -48,21 +51,45 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode != 8051) {
-            super.onActivityResult(requestCode, resultCode, data)
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, grants: IntArray) {
+        if (code != 8051) {
+            super.onRequestPermissionsResult(code, permissions, grants)
             return
         }
         val (bytes, result) = export ?: return
         export = null
-        val uri = data?.data
-        if (resultCode != RESULT_OK || uri == null) {
-            result.success(false)
-            return
+        if (grants.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            savePhoto(bytes, result)
+        } else {
+            result.error("permission", null, null)
         }
+    }
+
+    private fun savePhoto(bytes: ByteArray, result: MethodChannel.Result) {
+        val resolver = applicationContext.contentResolver
         Thread {
+            val images = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, "Butterfly-GO-${UUID.randomUUID()}.png")
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                if (Build.VERSION.SDK_INT >= 29) {
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Butterfly GO")
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                }
+            }
             try {
-                checkNotNull(contentResolver.openOutputStream(uri, "wt")).use { it.write(bytes) }
+                val uri = checkNotNull(resolver.insert(images, values))
+                try {
+                    checkNotNull(resolver.openOutputStream(uri)).use { it.write(bytes) }
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        values.clear()
+                        values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                        check(resolver.update(uri, values, null, null) == 1)
+                    }
+                } catch (e: Exception) {
+                    resolver.delete(uri, null, null)
+                    throw e
+                }
                 result.success(true)
             } catch (e: Exception) {
                 result.error("save", null, null)

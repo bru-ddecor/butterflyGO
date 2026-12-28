@@ -2,7 +2,7 @@
 
 Aplicativo móvel para colecionar fotos de borboletas e outros insetos encontrados em caminhadas.
 
-O aplicativo usa Flutter e Supabase Auth com Google (OAuth e PKCE). Após o primeiro login, informe o nome de preferência e, se desejar, escolha uma foto da galeria. Toque no avatar para editar o perfil ou sair. O visor usa a câmera do aparelho, sem áudio. Cada conta tem sua coleção local, sincronizada com a tabela `cards` e o bucket privado `insect-photos`.
+O aplicativo usa Flutter e Supabase Auth com Google (OAuth e PKCE). Após o primeiro login, informe o nome de preferência e, se desejar, escolha uma foto da galeria. Toque no avatar para editar o perfil, abrir **Sobre o Butterfly GO!** ou escolher **Sair da conta** neste aparelho. O visor usa a câmera do aparelho, sem áudio. Cada conta tem sua coleção local, sincronizada com a tabela `cards` e o bucket privado `insect-photos`.
 
 ## Configuração
 
@@ -96,6 +96,11 @@ Antes de usar esta versão, execute [a migração das anotações](supabase/migr
 
 ## Compartilhar um card (RF008)
 
-Abra o card e toque no ícone de compartilhar. Escolha Polaroid, Bosque, Orvalho ou uma das duas opções para Stories e arraste a foto para enquadrar. [Story · Jardim](docs/telas/story-Jardim.png) usa um arco e a flor amarela. [Story · Luar](docs/telas/story-Luar.png) preenche a tela com a foto. Ambas exportam em 1080 × 1920 px (9:16). A data é opcional e usa o horário local da captura registrado no card. A imagem PNG tem 1080 pixels de largura e inclui a foto enquadrada, o título se preenchido e a marca do app. Anotações e descrição ficam fora da imagem.
+Abra o card e toque em **Criar lembrança com moldura** abaixo da foto. Escolha Polaroid, Bosque, Orvalho ou uma das duas opções para Stories e arraste a foto para enquadrar. [Story · Jardim](docs/telas/story-Jardim.png) usa um arco e a flor amarela. [Story · Luar](docs/telas/story-Luar.png) preenche a tela com a foto. Ambas exportam em 1080 × 1920 px (9:16). A data é opcional e usa o horário local da captura registrado no card. A imagem PNG tem 1080 pixels de largura e inclui a foto enquadrada, o título se preenchido e a marca do app. Anotações e descrição ficam fora da imagem.
 
-No Android, **Salvar imagem** abre o seletor de arquivos. No iOS, use as opções de salvamento do menu de compartilhamento. A sugestão **Criar** após um print depende da notificação do sistema (Android 14 ou posterior e iOS). O app não lê o print. No Android, teste com os botões físicos de captura. O sistema pode exibir um aviso de detecção.
+Use **Salvar na galeria** para gravar uma cópia com nome automático em Fotos (iOS) ou na galeria (Android). No Android 10 ou mais recente, procure em Pictures/Butterfly GO. No iOS e em versões antigas do Android, permita salvar fotos quando o sistema solicitar. A opção **Compartilhar** abre o menu do sistema separadamente. A sugestão **Criar** após um print depende da notificação do sistema (Android 14 ou posterior e iOS). O app não lê o print. No Android, teste com os botões físicos de captura. O sistema pode exibir um aviso de detecção.
+
+
+## Apoio no teste privado
+
+Em **Actions → APK de debug → Run workflow**, a entrada opcional `pix` habilita o botão **Copiar chave Pix** em **Sobre o Butterfly GO!** para aquele APK. Como o repositório é público, trate a chave como pública. Qualquer pessoa que baixar o APK pode vê-la. Para desenvolvimento, use `--dart-define=BUTTERFLY_PIX=teste@example.org`. Sem a entrada, inclusive nos builds automáticos, aparece apenas a apresentação. Copiar a chave não inicia um pagamento e nenhuma função depende de contribuição.
