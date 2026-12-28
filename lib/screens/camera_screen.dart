@@ -10,12 +10,14 @@ import '../widgets/header.dart';
 class CameraScreen extends StatefulWidget {
   const CameraScreen({
     super.key,
+    this.flowers,
     required this.profile,
     required this.collection,
     this.lens,
   });
   final Profile profile;
   final Collection collection;
+  final Collection? flowers;
   final Lens? lens;
   @override
   State<CameraScreen> createState() => _CameraScreenState();
@@ -179,6 +181,7 @@ class _CameraScreenState extends State<CameraScreen>
                   bottom: 0,
                   child: CollectionSheet(
                     collection: widget.collection,
+                    flowers: widget.flowers,
                     openHeight: height - 4,
                     closedHeight: 65,
                   ),

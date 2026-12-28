@@ -96,7 +96,13 @@ Antes de usar esta versão, execute [a migração das anotações](supabase/migr
 
 ## Compartilhar um card (RF008)
 
-Abra o card e toque em **Criar lembrança com moldura** abaixo da foto. Escolha Polaroid, Bosque, Orvalho ou uma das duas opções para Stories e arraste a foto para enquadrar. [Story · Jardim](docs/telas/story-Jardim.png) usa um arco e a flor amarela. [Story · Luar](docs/telas/story-Luar.png) preenche a tela com a foto. Ambas exportam em 1080 × 1920 px (9:16). A data é opcional e usa o horário local da captura registrado no card. A imagem PNG tem 1080 pixels de largura e inclui a foto enquadrada, o título se preenchido e a marca do app. Anotações e descrição ficam fora da imagem.
+Abra o card e toque em **Criar lembrança com moldura** abaixo da foto. Escolha Polaroid, Bosque, Orvalho ou uma das três opções para Stories e arraste a foto para enquadrar. [Story · Jardim](docs/telas/story-Jardim.png) usa um arco e a flor amarela. [Story · Luar](docs/telas/story-Luar.png) preenche a tela com a foto. Os Stories exportam em 1080 × 1920 px (9:16). A data é opcional e usa o horário local da captura registrado no card. Os modelos individuais incluem a foto enquadrada, o título se preenchido e a marca do app. Anotações e descrição ficam fora da imagem.
+
+Em [Story · Colagem](docs/telas/story-colagem.png), toque em cada espaço para escolher ou substituir uma imagem de **Bichinhos** ou **Flores**. Arraste e use dois dedos para ampliar cada foto. A colagem começa com a foto do card aberto. A data opcional é a desse card, mesmo se a primeira foto mudar. A logo fica à esquerda e a data à direita. Complete os quatro espaços para salvar ou compartilhar.
+
+O [editor](docs/telas/editor-colagem.png) oferece doze cores para Colagem e [Luar](docs/telas/luar-lavanda.png). Mata preserva o verde original. A escolha vale para os dois modelos durante a edição. Os arquivos originais permanecem intactos.
+
+As prévias usam fotos de demonstração recortadas para os quadros. Fontes das fotos externas: [borboleta do OpenCV](https://github.com/opencv/opencv/blob/4.x/samples/data/butterfly.jpg), [Chelsea do scikit-image](https://github.com/scikit-image/scikit-image/blob/v0.22.0/skimage/data/chelsea.png) e [flor de vultilion, via scikit-learn](https://www.flickr.com/photos/vultilion/6056698931/) ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)).
 
 Use **Salvar na galeria** para gravar uma cópia com nome automático em Fotos (iOS) ou na galeria (Android). No Android 10 ou mais recente, procure em Pictures/Butterfly GO. No iOS e em versões antigas do Android, permita salvar fotos quando o sistema solicitar. A opção **Compartilhar** abre o menu do sistema separadamente. A sugestão **Criar** após um print depende da notificação do sistema (Android 14 ou posterior e iOS). O app não lê o print. No Android, teste com os botões físicos de captura. O sistema pode exibir um aviso de detecção.
 

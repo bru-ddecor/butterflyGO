@@ -68,8 +68,11 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
     final added = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            CameraScreen(profile: widget.profile, collection: collection),
+        builder: (_) => CameraScreen(
+          profile: widget.profile,
+          collection: collection,
+          flowers: flowers,
+        ),
       ),
     );
     if (mounted && added == true) sheet.currentState?.expand();
@@ -139,6 +142,7 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
             child: CollectionSheet(
               key: sheet,
               collection: collection,
+              flowers: flowers,
               openHeight: height - 4,
             ),
           ),

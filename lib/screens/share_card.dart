@@ -1,3 +1,6 @@
+import '../widgets/story_palette.dart';
+import '../widgets/story_collage.dart';
+import '../widgets/collage_picker.dart';
 import '../widgets/album_flower.dart';
 
 import 'dart:ui' as ui;
@@ -12,7 +15,13 @@ import '../widgets/square_photo.dart';
 const _channel = MethodChannel('butterfly/card');
 
 class ShareCardButton extends StatefulWidget {
-  const ShareCardButton(this.item, {super.key});
+  const ShareCardButton(
+    this.item, {
+    super.key,
+    required this.cards,
+    required this.flowers,
+  });
+  final List<Sighting> cards, flowers;
   final Sighting item;
   @override
   State<ShareCardButton> createState() => _ShareCardButtonState();
@@ -62,7 +71,13 @@ class _ShareCardButtonState extends State<ShareCardButton> {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => ShareCard(widget.item)),
+      MaterialPageRoute(
+        builder: (_) => ShareCard(
+          widget.item,
+          cards: widget.cards,
+          flowers: widget.flowers,
+        ),
+      ),
     );
   }
 
@@ -82,9 +97,11 @@ enum FrameStyle {
   forestGreen('Bosque', forest),
   mist('Orvalho', sky),
   field('Story · Jardim', Color(0xfffff8e9)),
-  dusk('Story · Luar', forest);
+  dusk('Story · Luar', forest),
+  collage('Story · Colagem', forest);
 
-  bool get story => this == field || this == dusk;
+  bool get story => this == field || tinted;
+  bool get tinted => this == dusk || this == collage;
 
   const FrameStyle(this.label, this.color);
   final String label;
@@ -92,7 +109,13 @@ enum FrameStyle {
 }
 
 class ShareCard extends StatefulWidget {
-  const ShareCard(this.item, {super.key});
+  const ShareCard(
+    this.item, {
+    super.key,
+    required this.cards,
+    required this.flowers,
+  });
+  final List<Sighting> cards, flowers;
   final Sighting item;
   @override
   State<ShareCard> createState() => _ShareCardState();
@@ -100,8 +123,45 @@ class ShareCard extends StatefulWidget {
 
 class _ShareCardState extends State<ShareCard> {
   final boundary = GlobalKey();
+  StoryTone tone = StoryTone.mata;
   FrameStyle style = FrameStyle.polaroid;
   bool dated = false, busy = false;
+  late final photos = <ImageProvider?>[
+    FileImage(widget.item.image),
+    null,
+    null,
+    null,
+  ];
+  bool get collage => style == FrameStyle.collage;
+  bool get canExport => !busy && (!collage || !photos.contains(null));
+
+  Future<void> choose(int index) async {
+    if (busy) return;
+    final selected = await pickCollagePhoto(
+      context,
+      widget.cards,
+      widget.flowers,
+    );
+    if (!mounted || selected == null) return;
+    setState(() => busy = true);
+    var failed = false;
+    try {
+      await precacheImage(selected, context, onError: (_, __) => failed = true);
+      if (!mounted) return;
+      if (failed) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Não foi possível abrir a foto. Escolha outra.'),
+          ),
+        );
+      } else {
+        setState(() => photos[index] = selected);
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   late final ready = load();
   Future<bool> load() async {
     var failed = false;
@@ -116,7 +176,7 @@ class _ShareCardState extends State<ShareCard> {
   }
 
   Future<void> export(bool save) async {
-    if (busy) return;
+    if (!canExport) return;
     setState(() => busy = true);
     try {
       await WidgetsBinding.instance.endOfFrame;
@@ -193,70 +253,98 @@ class _ShareCardState extends State<ShareCard> {
           }
           return AbsorbPointer(
             absorbing: busy,
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
-              children: [
-                Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: style.story
-                          ? (MediaQuery.sizeOf(context).height < 720
-                                ? 216
-                                : 270)
-                          : 420,
-                    ),
-                    child: DecoratedBox(
-                      decoration: const BoxDecoration(
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0x28435036),
-                            blurRadius: 18,
-                            offset: Offset(0, 7),
-                          ),
-                        ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: style.story
+                            ? (MediaQuery.sizeOf(context).height < 720
+                                  ? 216
+                                  : 270)
+                            : 420,
                       ),
-                      child: RepaintBoundary(
-                        key: boundary,
-                        child: MemoryPrint(widget.item, style, dated),
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x28435036),
+                              blurRadius: 18,
+                              offset: Offset(0, 7),
+                            ),
+                          ],
+                        ),
+                        child: RepaintBoundary(
+                          key: boundary,
+                          child: collage
+                              ? StoryCollage(
+                                  photos: photos,
+                                  tone: tone,
+                                  choose: choose,
+                                  date: dated
+                                      ? MemoryPrint.formatDate(widget.item.date)
+                                      : null,
+                                )
+                              : MemoryPrint(
+                                  widget.item,
+                                  style,
+                                  dated,
+                                  tone: tone,
+                                ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Arraste a foto para enquadrar',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  children: [
-                    for (final option in FrameStyle.values)
-                      ChoiceChip(
-                        showCheckmark: false,
-                        label: Text(option.label),
-                        selected: option == style,
-                        onSelected: (_) => setState(() => style = option),
-                      ),
-                  ],
-                ),
-                SwitchListTile(
-                  title: const Text('Mostrar data da foto'),
-                  value: dated,
-                  onChanged: (value) => setState(() => dated = value),
-                ),
-                FilledButton.icon(
-                  onPressed: busy ? null : () => export(true),
-                  icon: const Icon(Icons.save_alt_rounded),
-                  label: const Text('Salvar na galeria'),
-                ),
-                TextButton.icon(
-                  onPressed: busy ? null : () => export(false),
-                  icon: const Icon(Icons.ios_share),
-                  label: const Text('Compartilhar'),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  Text(
+                    collage
+                        ? 'Toque para escolher ou trocar uma foto. Arraste para enquadrar.'
+                        : 'Arraste a foto para enquadrar',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      for (final option in FrameStyle.values)
+                        ChoiceChip(
+                          showCheckmark: false,
+                          label: Text(option.label),
+                          selected: option == style,
+                          onSelected: (_) => setState(() => style = option),
+                        ),
+                    ],
+                  ),
+                  if (style.tinted)
+                    StoryPalette(
+                      tone,
+                      (selected) => setState(() => tone = selected),
+                    ),
+                  SwitchListTile(
+                    title: Text(
+                      collage
+                          ? 'Mostrar data do card original'
+                          : 'Mostrar data da foto',
+                    ),
+                    value: dated,
+                    onChanged: (value) => setState(() => dated = value),
+                  ),
+                  FilledButton.icon(
+                    onPressed: !canExport ? null : () => export(true),
+                    icon: const Icon(Icons.save_alt_rounded),
+                    label: const Text('Salvar na galeria'),
+                  ),
+                  TextButton.icon(
+                    onPressed: !canExport ? null : () => export(false),
+                    icon: const Icon(Icons.ios_share),
+                    label: const Text('Compartilhar'),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -266,12 +354,20 @@ class _ShareCardState extends State<ShareCard> {
 }
 
 class MemoryPrint extends StatelessWidget {
-  const MemoryPrint(this.item, this.style, this.dated, {super.key});
+  const MemoryPrint(
+    this.item,
+    this.style,
+    this.dated, {
+    this.tone = StoryTone.mata,
+    super.key,
+  });
+  final StoryTone tone;
   final Sighting item;
   final FrameStyle style;
   final bool dated;
-  String get date {
-    final d = item.date.toLocal();
+  String get date => formatDate(item.date);
+  static String formatDate(DateTime captured) {
+    final d = captured.toLocal();
     const months = [
       'jan',
       'fev',
@@ -293,7 +389,7 @@ class MemoryPrint extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final w = box.maxWidth;
-      if (style.story) return _Story(item, style, dated ? date : null, w);
+      if (style.story) return _Story(item, style, dated ? date : null, w, tone);
       final ink = style == FrameStyle.forestGreen ? Colors.white : forest;
       return ColoredBox(
         color: style.color,
@@ -303,6 +399,7 @@ class MemoryPrint extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: switch (style) {
+                  FrameStyle.collage ||
                   FrameStyle.field ||
                   FrameStyle.dusk ||
                   FrameStyle.polaroid => BorderRadius.zero,
@@ -371,7 +468,8 @@ class MemoryPrint extends StatelessWidget {
 }
 
 class _Story extends StatelessWidget {
-  const _Story(this.item, this.style, this.date, this.w);
+  const _Story(this.item, this.style, this.date, this.w, this.tone);
+  final StoryTone tone;
   final Sighting item;
   final FrameStyle style;
   final String? date;
@@ -416,20 +514,9 @@ class _Story extends StatelessWidget {
               ),
             ] else ...[
               FramedPhoto(item.image, radius: 0, aspect: 9 / 16),
-              const IgnorePointer(
+              IgnorePointer(
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        Color(0xcd112318),
-                        Color(0xee10201b),
-                      ],
-                      stops: [.44, .75, 1],
-                    ),
-                  ),
+                  decoration: BoxDecoration(gradient: tone.shade),
                 ),
               ),
             ],

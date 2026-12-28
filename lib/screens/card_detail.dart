@@ -6,8 +6,9 @@ import '../widgets/delete_button.dart';
 import '../theme/app_theme.dart';
 
 class CardDetail extends StatelessWidget {
-  const CardDetail(this.collection, this.id, {super.key});
+  const CardDetail(this.collection, this.id, {super.key, this.flowers});
   final Collection collection;
+  final Collection? flowers;
   final String id;
 
   Future<void> edit(BuildContext context, Sighting item) async {
@@ -135,7 +136,11 @@ class CardDetail extends StatelessWidget {
             children: [
               SquarePhoto(item.image, key: ValueKey(item.image.path)),
               const SizedBox(height: 10),
-              ShareCardButton(item),
+              ShareCardButton(
+                item,
+                cards: collection.items,
+                flowers: flowers?.items ?? [],
+              ),
               const SizedBox(height: 16),
               Text(
                 item.editableTitle.isEmpty ? 'Sem título' : item.title,

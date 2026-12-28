@@ -6,12 +6,14 @@ import '../theme/app_theme.dart';
 class CollectionSheet extends StatefulWidget {
   const CollectionSheet({
     super.key,
+    this.flowers,
     required this.openHeight,
     required this.collection,
     this.closedHeight = 74,
   });
   final double openHeight, closedHeight;
   final Collection collection;
+  final Collection? flowers;
 
   @override
   State<CollectionSheet> createState() => CollectionSheetState();
@@ -93,7 +95,7 @@ class CollectionSheetState extends State<CollectionSheet> {
             bottom: 0,
             left: 20,
             right: 20,
-            child: CardGrid(widget.collection),
+            child: CardGrid(widget.collection, flowers: widget.flowers),
           ),
       ],
     ),

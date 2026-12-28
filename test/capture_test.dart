@@ -1,3 +1,5 @@
+import 'package:butterfly_go/widgets/story_collage.dart';
+import 'package:butterfly_go/widgets/story_palette.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:butterfly_go/screens/share_card.dart';
@@ -342,6 +344,62 @@ void main() {
       expect(image!.getUint32(16), 1080);
       expect(image.getUint32(20), 1920);
     }
+    Future<void> select(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Cor · Mata'), findsOneWidget);
+    expect(StoryTone.values.length, greaterThanOrEqualTo(10));
+    await select(find.byTooltip('Lavanda'));
+    expect(
+      tester.widget<MemoryPrint>(find.byType(MemoryPrint)).tone,
+      StoryTone.lavanda,
+    );
+    await select(find.text('Story · Colagem'));
+    final preview = find.byType(StoryCollage);
+    expect(tester.widget<StoryCollage>(preview).tone, StoryTone.lavanda);
+    final saveButton = find.ancestor(
+      of: find.text('Salvar na galeria'),
+      matching: find.byWidgetPredicate((w) => w is FilledButton),
+    );
+    expect(tester.widget<FilledButton>(saveButton).onPressed, isNull);
+    await select(find.bySemanticsLabel('Adicionar foto 2'));
+    await select(find.text('Flores'));
+    expect(find.text('Ainda não há fotos aqui.'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    final provider = ResizeImage(
+      FileImage(album.items.single.image),
+      width: 1440,
+      height: 1440,
+      policy: ResizeImagePolicy.fit,
+    );
+    await tester.runAsync(() async {
+      await precacheImage(provider, tester.element(preview));
+    });
+    for (int n = 2; n <= 4; n++) {
+      await select(find.bySemanticsLabel('Adicionar foto $n'));
+      await select(find.bySemanticsLabel('Escolher foto 1'));
+    }
+    expect(tester.widget<FilledButton>(saveButton).onPressed, isNotNull);
+    expect(find.byType(InteractiveViewer), findsNWidgets(4));
+    await select(find.byTooltip('Terracota'));
+    expect(tester.widget<StoryCollage>(preview).tone, StoryTone.terracota);
+    await tester.ensureVisible(preview);
+    await tester.pumpAndSettle();
+    final output = tester.renderObject<RenderRepaintBoundary>(
+      find.ancestor(of: preview, matching: find.byType(RepaintBoundary)).first,
+    );
+    final pixels = await tester.runAsync(() async {
+      final image = await output.toImage(pixelRatio: 1080 / output.size.width);
+      final size = Size(image.width.toDouble(), image.height.toDouble());
+      image.dispose();
+      return size;
+    });
+    expect(pixels, const Size(1080, 1920));
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Editar card'));

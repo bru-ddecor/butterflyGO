@@ -6,8 +6,9 @@ import '../theme/app_theme.dart';
 import 'empty_collection.dart';
 
 class CardGrid extends StatelessWidget {
-  const CardGrid(this.collection, {super.key});
+  const CardGrid(this.collection, {super.key, this.flowers});
   final Collection collection;
+  final Collection? flowers;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: collection,
@@ -39,7 +40,8 @@ class CardGrid extends StatelessWidget {
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => CardDetail(collection, card.id),
+                  builder: (_) =>
+                      CardDetail(collection, card.id, flowers: flowers),
                 ),
               ),
               child: Column(

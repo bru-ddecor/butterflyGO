@@ -8,8 +8,17 @@ class SquarePhoto extends FramedPhoto {
 }
 
 class FramedPhoto extends StatefulWidget {
-  const FramedPhoto(this.file, {this.aspect = 1, super.key, this.radius = 26});
-  final File file;
+  const FramedPhoto(this.file, {this.aspect = 1, super.key, this.radius = 26})
+    : provider = null;
+  const FramedPhoto.fromProvider(
+    ImageProvider source, {
+    super.key,
+    required this.aspect,
+    required this.radius,
+  }) : provider = source,
+       file = null;
+  final File? file;
+  final ImageProvider? provider;
   final double radius, aspect;
   @override
   State<FramedPhoto> createState() => _SquarePhotoState();
@@ -18,7 +27,9 @@ class FramedPhoto extends StatefulWidget {
 class _SquarePhotoState extends State<FramedPhoto> {
   ImageInfo? frame;
   bool failed = false;
-  late final stream = FileImage(widget.file).resolve(ImageConfiguration.empty);
+  late final stream = (widget.provider ?? FileImage(widget.file!)).resolve(
+    ImageConfiguration.empty,
+  );
   late final listener = ImageStreamListener(
     (next, synchronous) {
       final previous = frame;
