@@ -3,15 +3,19 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-class SquarePhoto extends StatefulWidget {
-  const SquarePhoto(this.file, {super.key, this.radius = 26});
-  final File file;
-  final double radius;
-  @override
-  State<SquarePhoto> createState() => _SquarePhotoState();
+class SquarePhoto extends FramedPhoto {
+  const SquarePhoto(super.file, {super.key, super.radius});
 }
 
-class _SquarePhotoState extends State<SquarePhoto> {
+class FramedPhoto extends StatefulWidget {
+  const FramedPhoto(this.file, {this.aspect = 1, super.key, this.radius = 26});
+  final File file;
+  final double radius, aspect;
+  @override
+  State<FramedPhoto> createState() => _SquarePhotoState();
+}
+
+class _SquarePhotoState extends State<FramedPhoto> {
   ImageInfo? frame;
   bool failed = false;
   late final stream = FileImage(widget.file).resolve(ImageConfiguration.empty);
@@ -43,7 +47,7 @@ class _SquarePhotoState extends State<SquarePhoto> {
   Widget build(BuildContext context) {
     final image = frame?.image;
     return AspectRatio(
-      aspectRatio: 1,
+      aspectRatio: widget.aspect,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(widget.radius),
         child: failed
@@ -52,8 +56,9 @@ class _SquarePhotoState extends State<SquarePhoto> {
             ? const ColoredBox(color: Color(0xffe5eadb))
             : LayoutBuilder(
                 builder: (context, box) => PhotoViewport(
-                  key: ValueKey(box.maxWidth),
+                  key: ValueKey(box.biggest),
                   side: box.maxWidth,
+                  viewportHeight: box.maxHeight,
                   ratio: image.width / image.height,
                   photo: RawImage(image: image, fit: BoxFit.contain),
                 ),
@@ -67,10 +72,12 @@ class PhotoViewport extends StatefulWidget {
   const PhotoViewport({
     super.key,
     required this.side,
+    this.viewportHeight,
     required this.ratio,
     required this.photo,
   });
   final double side, ratio;
+  final double? viewportHeight;
   final Widget photo;
   @override
   State<PhotoViewport> createState() => _PhotoViewportState();
@@ -78,12 +85,13 @@ class PhotoViewport extends StatefulWidget {
 
 class _PhotoViewportState extends State<PhotoViewport> {
   // O lado menor ocupa o visor. O excedente permanece disponível para arrastar.
-  late final width = widget.side * math.max(1.0, widget.ratio);
-  late final height = widget.side * math.max(1.0, 1 / widget.ratio);
+  late final viewportHeight = widget.viewportHeight ?? widget.side;
+  late final width = math.max(widget.side, viewportHeight * widget.ratio);
+  late final height = math.max(viewportHeight, widget.side / widget.ratio);
   late final controller = TransformationController(
     Matrix4.translationValues(
       (widget.side - width) / 2,
-      (widget.side - height) / 2,
+      (viewportHeight - height) / 2,
       0,
     ),
   );

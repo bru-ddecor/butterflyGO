@@ -1,3 +1,4 @@
+import '../widgets/album_flower.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -76,7 +77,11 @@ class _ShareCardButtonState extends State<ShareCardButton> {
 enum FrameStyle {
   polaroid('Polaroid', Color(0xfffffaf0)),
   forestGreen('Bosque', forest),
-  mist('Orvalho', sky);
+  mist('Orvalho', sky),
+  field('Story · Jardim', Color(0xfffff8e9)),
+  dusk('Story · Luar', forest);
+
+  bool get story => this == field || this == dusk;
 
   const FrameStyle(this.label, this.color);
   final String label;
@@ -178,7 +183,13 @@ class _ShareCardState extends State<ShareCard> {
               children: [
                 Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
+                    constraints: BoxConstraints(
+                      maxWidth: style.story
+                          ? (MediaQuery.sizeOf(context).height < 720
+                                ? 216
+                                : 270)
+                          : 420,
+                    ),
                     child: DecoratedBox(
                       decoration: const BoxDecoration(
                         boxShadow: [
@@ -268,6 +279,7 @@ class MemoryPrint extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final w = box.maxWidth;
+      if (style.story) return _Story(item, style, dated ? date : null, w);
       final ink = style == FrameStyle.forestGreen ? Colors.white : forest;
       return ColoredBox(
         color: style.color,
@@ -277,6 +289,8 @@ class MemoryPrint extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: switch (style) {
+                  FrameStyle.field ||
+                  FrameStyle.dusk ||
                   FrameStyle.polaroid => BorderRadius.zero,
                   FrameStyle.forestGreen => BorderRadius.vertical(
                     top: Radius.circular(w * .45),
@@ -340,4 +354,117 @@ class MemoryPrint extends StatelessWidget {
       );
     },
   );
+}
+
+class _Story extends StatelessWidget {
+  const _Story(this.item, this.style, this.date, this.w);
+  final Sighting item;
+  final FrameStyle style;
+  final String? date;
+  final double w;
+  @override
+  Widget build(BuildContext context) {
+    final garden = style == FrameStyle.field;
+    final ink = garden ? forest : Colors.white;
+    return AspectRatio(
+      aspectRatio: 9 / 16,
+      child: ColoredBox(
+        color: style.color,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (garden) ...[
+              Positioned(
+                top: w * .205,
+                left: w * .07,
+                right: w * .07,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(w * .43),
+                    bottom: Radius.circular(w * .025),
+                  ),
+                  child: FramedPhoto(item.image, radius: 0, aspect: .86),
+                ),
+              ),
+              Positioned(
+                top: w * 1.141,
+                left: w * .435,
+                child: Container(
+                  width: w * .13,
+                  height: w * .13,
+                  padding: EdgeInsets.all(w * .02),
+                  decoration: BoxDecoration(
+                    color: style.color,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const AlbumFlower(size: 100),
+                ),
+              ),
+            ] else ...[
+              FramedPhoto(item.image, radius: 0, aspect: 9 / 16),
+              const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Color(0xcd112318),
+                        Color(0xee10201b),
+                      ],
+                      stops: [.44, .75, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            Positioned(
+              left: w * .075,
+              right: w * .075,
+              bottom: w * .265,
+              child: IgnorePointer(
+                child: Column(
+                  crossAxisAlignment: garden
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: [
+                    if (item.editableTitle.isNotEmpty)
+                      Text(
+                        item.editableTitle,
+                        textScaler: TextScaler.noScaling,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: verseStyle.copyWith(
+                          fontSize: w * (garden ? .068 : .09),
+                          color: ink,
+                        ),
+                      ),
+                    if (date != null)
+                      Text(
+                        date!,
+                        textScaler: TextScaler.noScaling,
+                        style: verseStyle.copyWith(
+                          fontSize: w * .042,
+                          color: ink,
+                          fontStyle: FontStyle.italic,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    SizedBox(height: w * .027),
+                    Image.asset(
+                      'assets/images/logo-butterfly-go.png',
+                      scale: 1,
+                      width: w * .19,
+                      color: ink.withValues(alpha: .85),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

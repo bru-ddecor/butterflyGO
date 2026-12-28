@@ -96,6 +96,6 @@ Antes de usar esta versão, execute [a migração das anotações](supabase/migr
 
 ## Compartilhar um card (RF008)
 
-Abra o card e toque no ícone de compartilhar. Escolha Polaroid, Bosque ou Orvalho e arraste a foto para enquadrar. A data é opcional e usa o horário local da captura registrado no card. A imagem PNG tem 1080 pixels de largura e inclui a foto enquadrada, o título se preenchido e a marca do app. Anotações e descrição ficam fora da imagem.
+Abra o card e toque no ícone de compartilhar. Escolha Polaroid, Bosque, Orvalho ou uma das duas opções para Stories e arraste a foto para enquadrar. [Story · Jardim](docs/telas/story-Jardim.png) usa um arco e a flor amarela. [Story · Luar](docs/telas/story-Luar.png) preenche a tela com a foto. Ambas exportam em 1080 × 1920 px (9:16). A data é opcional e usa o horário local da captura registrado no card. A imagem PNG tem 1080 pixels de largura e inclui a foto enquadrada, o título se preenchido e a marca do app. Anotações e descrição ficam fora da imagem.
 
 No Android, **Salvar imagem** abre o seletor de arquivos. No iOS, use as opções de salvamento do menu de compartilhamento. A sugestão **Criar** após um print depende da notificação do sistema (Android 14 ou posterior e iOS). O app não lê o print. No Android, teste com os botões físicos de captura. O sistema pode exibir um aviso de detecção.

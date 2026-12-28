@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart';
+import 'package:butterfly_go/screens/share_card.dart';
 import 'package:butterfly_go/widgets/square_photo.dart';
 import 'package:butterfly_go/screens/flowers.dart';
 import 'dart:io';
@@ -316,6 +319,28 @@ void main() {
     await tester.tap(find.text('Orvalho'));
     await tester.pumpAndSettle();
     expect(find.text('14 · mar · 2026'), findsOneWidget);
+    for (final name in ['Jardim', 'Luar']) {
+      final chip = find.text('Story · $name');
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      final print = find.byType(MemoryPrint);
+      await tester.ensureVisible(print);
+      await tester.pumpAndSettle();
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find.ancestor(of: print, matching: find.byType(RepaintBoundary)).first,
+      );
+      final image = await tester.runAsync(() async {
+        final result = await boundary.toImage(
+          pixelRatio: 1080 / boundary.size.width,
+        );
+        final data = await result.toByteData(format: ui.ImageByteFormat.png);
+        result.dispose();
+        return data!;
+      });
+      expect(image!.getUint32(16), 1080);
+      expect(image.getUint32(20), 1920);
+    }
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Editar card'));
