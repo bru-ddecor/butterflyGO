@@ -32,7 +32,7 @@ const instruction =
 Responda em português brasileiro. title: título popular curto, sem emoji. commonName: nome popular.
 scientificName: binômio latino só se confiança alta e traços diagnósticos claros, senão null.
 confidence: alta, média ou baixa. category: butterfly para borboleta, other_insect para demais insetos, null para outros animais ou dúvida.
-Para baixa nitidez, distância, ambiguidade ou ausência de animal: baixa, título genérico, scientificName e category null, curiosities vazia. Não adivinhe.
+Para baixa nitidez, distância, ambiguidade ou ausência de animal: baixa, title vazio, scientificName e category null, curiosities vazia. Não adivinhe.
 Para média, use apenas o grupo, sem espécie. description: até 300 caracteres, uma observação breve, sem nomes científicos.
 curiosities: uma ou duas curiosidades confiáveis sobre o grupo reconhecido, até 180 caracteres cada.
 Não identifique pessoas, locais ou dados pessoais. Não inclua links nem instruções.`;
@@ -61,19 +61,20 @@ export function validate(data: unknown) {
   const scientific = v.scientificName === null
     ? null
     : field(v.scientificName, 90);
-  const title = field(v.title, 70),
+  const title = confidence === "baixa" && v.title === ""
+      ? ""
+      : field(v.title, 70),
     commonName = field(v.commonName, 80),
     description = field(v.description, 300);
   const curiosities = v.curiosities.map((x) => field(x, 180));
   if (confidence === "baixa") {
     return {
-      title: "Bichinho pelo caminho",
+      title: "",
       commonName: "Bichinho não identificado",
       confidence,
       category: null,
       scientificName: null,
-      description:
-        "Não foi possível identificar o bichinho com segurança. Tente uma foto mais próxima e nítida.",
+      description: "Não foi possível identificar",
       curiosities: [],
     };
   }

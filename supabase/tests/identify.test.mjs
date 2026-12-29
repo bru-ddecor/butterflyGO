@@ -97,7 +97,9 @@ test("incerteza remove espécie e títulos especulativos", () => {
   const low = validate({ ...fixture, confidence: "baixa" });
   assert.equal(low.scientificName, null);
   assert.equal(low.category, null);
-  assert.equal(low.title, "Bichinho pelo caminho");
+  assert.equal(low.title, "");
+  assert.equal(low.description, "Não foi possível identificar");
+  assert.deepEqual(validate(low), low);
   assert.deepEqual(low.curiosities, []);
   assert.equal(
     validate({ ...fixture, confidence: "média" }).scientificName,

@@ -67,16 +67,15 @@ class Suggestion {
         (level != 'baixa' && facts.isEmpty)) {
       throw const FormatException();
     }
+    if (level == 'baixa') {
+      if (data['title'] is! String) throw const FormatException();
+      text(data['description'], 300);
+      text(data['commonName'], 80);
+      return const Suggestion('', 'Não foi possível identificar', null);
+    }
     final title = text(data['title'], 70);
     final common = text(data['commonName'], 80);
     final description = text(data['description'], 300);
-    if (level == 'baixa') {
-      return const Suggestion(
-        'Bichinho pelo caminho',
-        'Identificação incerta · Confiança baixa\n\nNão foi possível identificar o bichinho com segurança. Tente uma foto mais próxima e nítida.',
-        null,
-      );
-    }
     return Suggestion(
       title,
       [

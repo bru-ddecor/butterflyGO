@@ -2,6 +2,10 @@
 
 No card sincronizado, tocar ou pressionar o robô consulta apenas a cota. Só a confirmação envia a foto. Uma chamada de visão produz título, nome popular, nome científico opcional, confiança, categoria sugerida, descrição e curiosidades em português. A pessoa decide se aplica a sugestão e pode editar pelo lápis. Voltar descarta a sugestão. Um envio já iniciado pode consumir uma tentativa mesmo após cancelamento ou falha.
 
+## Se o SQL Editor retornar 42P07
+
+A relação já existe. Não repita a migração nem exclua a tabela. Em uma consulta nova execute apenas a [verificação de leitura](../supabase/checks/identification.sql). Ela consulta o catálogo do PostgreSQL e compara a estrutura e as funções com a versão aprovada. Sete linhas OK permitem seguir para a função identify. Se aparecer REVISAR, envie apenas os itens e resultados para diagnóstico. Diferenças de formatação nas funções também podem gerar REVISAR. O diagnóstico não testa a chave nem a publicação da Edge Function.
+
 ## Ativação pela responsável
 
 1. No [Google AI Studio](https://aistudio.google.com/api-keys), entre em **API keys → Create API key**. Crie ou selecione um projeto exclusivo do app sem ativar faturamento. Confirme o Free Tier e a disponibilidade do modelo em **Dashboard → Rate limits**. Restrinja a chave à Gemini API nas configurações da chave quando disponível.
@@ -25,7 +29,7 @@ O plano gratuito permite que o Google use o conteúdo para melhorar produtos. O 
 
 A função lê o card e a foto com a sessão da pessoa, confere titular e caminho e reserva a tentativa sob bloqueio no PostgreSQL. A tabela privada guarda identificadores e horários, sem imagens ou respostas. Tentativas com mais de dois dias são limpas em nova reserva. A credencial privilegiada fica no servidor para controle da cota.
 
-O adaptador Gemini implementa VisionProvider. A validação rejeita respostas incompletas ou inválidas. A confiança é estimada pelo modelo, sem validação taxonômica independente. Confiança baixa produz um título genérico editável e orienta a refazer a foto. O campo científico só é aceito com confiança alta. A categoria pode ser nula em caso de dúvida ou bichinho fora do modelo. A aplicação grava título e descrição, preservando categoria original e anotações.
+O adaptador Gemini implementa VisionProvider. A validação rejeita respostas incompletas ou inválidas. A confiança é estimada pelo modelo, sem validação taxonômica independente. Com confiança baixa, o card mostra um ícone e “Não foi possível identificar” enquanto está aberto. O aviso não é salvo como descrição. Um título vazio mostra “adicione um título”. Textos existentes são preservados e é possível tentar novamente quando houver cota. O campo científico só é aceito com confiança alta. A categoria pode ser nula em caso de dúvida ou bichinho fora do modelo. A aplicação grava título e descrição, preservando categoria original e anotações.
 
 ## Validação
 

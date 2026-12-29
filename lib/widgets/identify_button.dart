@@ -9,8 +9,10 @@ class IdentifyButton extends StatefulWidget {
     this.card,
     this.collection, {
     super.key,
+    required this.onOutcome,
     this.service = const SupabaseIdentification(),
   });
+  final ValueChanged<bool> onOutcome;
   final Sighting card;
   final Collection collection;
   final IdentificationService service;
@@ -24,7 +26,7 @@ class _IdentifyButtonState extends State<IdentifyButton> {
     if (open) return;
     open = true;
     try {
-      await showModalBottomSheet<void>(
+      final applied = await showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
@@ -33,6 +35,7 @@ class _IdentifyButtonState extends State<IdentifyButton> {
         builder: (_) =>
             _IdentifySheet(widget.card, widget.collection, widget.service),
       );
+      if (mounted && applied != null) widget.onOutcome(applied);
     } finally {
       open = false;
     }
@@ -129,6 +132,10 @@ class _IdentifySheetState extends State<_IdentifySheet> {
     try {
       final result = await widget.service.identify(widget.card);
       if (!mounted) return;
+      if (result.title.isEmpty) {
+        Navigator.pop(context, false);
+        return;
+      }
       setState(() {
         suggestion = result;
         loading = false;
@@ -164,7 +171,7 @@ class _IdentifySheetState extends State<_IdentifySheet> {
         suggestion!.title,
         suggestion!.description,
       );
-      if (mounted) Navigator.pop(context);
+      if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
         setState(() {

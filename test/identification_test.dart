@@ -177,11 +177,26 @@ void main() {
     await t.tap(find.text('Voltar'));
     await t.pumpAndSettle();
   });
-  test('Sem espécie incerta, sem JSON incompleto', () {
-    expect(
-      Suggestion.parse({...example, 'confidence': 'baixa'}).title,
-      'Bichinho pelo caminho',
+  testWidgets('Incerteza mantém título vazio e permite nova tentativa', (
+    t,
+  ) async {
+    await start(t);
+    service.result.complete(
+      Suggestion.parse({...example, 'confidence': 'baixa', 'title': ''}),
     );
+    await t.pumpAndSettle();
+    expect(find.text('adicione um título'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.text('Não foi possível identificar'), findsOneWidget);
+    expect(album.writes, 0);
+    await t.tap(identify);
+    await t.pumpAndSettle();
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await t.tap(find.text('Voltar'));
+    await t.pumpAndSettle();
+  });
+  test('Sem espécie incerta, sem JSON incompleto', () {
+    expect(Suggestion.parse({...example, 'confidence': 'baixa'}).title, '');
     expect(
       () =>
           Suggestion.parse({...example, 'scientificName': 'Danaus plexippus'}),

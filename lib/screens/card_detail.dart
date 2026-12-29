@@ -7,7 +7,7 @@ import '../services/collection.dart';
 import '../widgets/delete_button.dart';
 import '../theme/app_theme.dart';
 
-class CardDetail extends StatelessWidget {
+class CardDetail extends StatefulWidget {
   const CardDetail(
     this.collection,
     this.id, {
@@ -19,6 +19,15 @@ class CardDetail extends StatelessWidget {
   final Collection collection;
   final Collection? flowers;
   final String id;
+
+  @override
+  State<CardDetail> createState() => _CardDetailState();
+}
+
+class _CardDetailState extends State<CardDetail> {
+  bool unidentified = false;
+  Collection get collection => widget.collection;
+  String get id => widget.id;
 
   Future<void> edit(BuildContext context, Sighting item) async {
     var title = item.editableTitle;
@@ -33,7 +42,10 @@ class CardDetail extends StatelessWidget {
           children: [
             TextFormField(
               initialValue: title,
-              decoration: const InputDecoration(labelText: 'Título'),
+              decoration: const InputDecoration(
+                labelText: 'Título',
+                hintText: 'adicione um título',
+              ),
               onChanged: (s) => title = s,
             ),
             TextFormField(
@@ -148,13 +160,26 @@ class CardDetail extends StatelessWidget {
               ShareCardButton(
                 item,
                 cards: collection.items,
-                flowers: flowers?.items ?? [],
+                flowers: widget.flowers?.items ?? [],
               ),
               const SizedBox(height: 16),
               Text(
-                item.editableTitle.isEmpty ? 'Sem título' : item.title,
+                item.editableTitle.isEmpty ? 'adicione um título' : item.title,
                 style: verseStyle.copyWith(color: forest),
               ),
+              if (unidentified) ...[
+                const SizedBox(height: 10),
+                Semantics(
+                  liveRegion: true,
+                  child: const Row(
+                    children: [
+                      Icon(Icons.error_outline, color: Color(0xff99462e)),
+                      SizedBox(width: 8),
+                      Expanded(child: Text('Não foi possível identificar')),
+                    ],
+                  ),
+                ),
+              ],
               if (description.trim().isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Text(
@@ -167,8 +192,13 @@ class CardDetail extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 20),
-              IdentifyButton(item, collection, service: service),
-              if (description.trim().isEmpty) ...[
+              IdentifyButton(
+                item,
+                collection,
+                service: widget.service,
+                onOutcome: (applied) => setState(() => unidentified = !applied),
+              ),
+              if (!unidentified && description.trim().isEmpty) ...[
                 const SizedBox(height: 18),
                 Container(
                   decoration: BoxDecoration(

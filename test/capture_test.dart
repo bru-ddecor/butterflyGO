@@ -257,7 +257,7 @@ void main() {
     );
     await tester.tap(find.text('COLEÇÃO'));
     await tester.pumpAndSettle();
-    expect(find.text('adicionar título'), findsOneWidget);
+    expect(find.text('adicione um título'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), 'Asas azuis');

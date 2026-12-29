@@ -69,7 +69,7 @@ class CardGrid extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 card.editableTitle.isEmpty
-                                    ? 'adicionar título'
+                                    ? 'adicione um título'
                                     : card.title,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -125,7 +125,7 @@ class CardGrid extends StatelessWidget {
         content: TextFormField(
           autofocus: true,
           initialValue: title,
-          decoration: const InputDecoration(hintText: 'adicionar título'),
+          decoration: const InputDecoration(hintText: 'adicione um título'),
           onChanged: (value) => title = value,
           onFieldSubmitted: (value) => Navigator.pop(dialog, value),
         ),
